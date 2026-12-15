@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { formatLongDate } from "@/lib/utils/format-date";
 
-export type GuideSource = {
+type GuideSource = {
   /** What the source is, as the publisher names it. */
   label: string;
   /** Absolute URL of the official page this guide drew on. */

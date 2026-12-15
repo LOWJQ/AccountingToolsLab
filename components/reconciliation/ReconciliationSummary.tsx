@@ -1,10 +1,10 @@
 "use client";
 
 import { ChevronDown, Download, Plus, Undo2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import type { Reconciliation } from "@/lib/reconciliation/types";
 import { toolButtonClass } from "@/components/tools/ToolWorkspace";
-import { reconciliationPrimaryButton } from "./ReconciliationDownloadComplete";
+import { reconciliationPrimaryButton } from "./styles";
 
 export type ReviewSection = "suggested" | "unmatched" | "matched" | "invalid";
 export const reconciliationTextButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-medium text-slate-600 hover:text-slate-950 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40";
@@ -26,8 +26,17 @@ export function ReconciliationSummary({ result, bankMatched, ledgerMatched, sugg
   onEditFiles: () => void;
   onUndo: () => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
   const invalid = result.bank.invalid.length + result.ledger.invalid.length;
-  const format = (cents: number) => new Intl.NumberFormat("en-MY", { style: "currency", currency: result.options.currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+  const currency = result.options.currency;
+  const formatter = useMemo(() => new Intl.NumberFormat("en-MY", {
+    style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2
+  }), [currency]);
+  const format = (cents: number) => formatter.format(cents / 100);
   const tasks: Array<{ section: ReviewSection; count: number; label: string; hint: string }> = [
     { section: "invalid", count: invalid, label: invalid === 1 ? "excluded row" : "excluded rows", hint: "These rows could not be compared." },
     { section: "suggested", count: suggested, label: suggested === 1 ? "suggested match" : "suggested matches", hint: "Confirm these are the same payments." },
@@ -35,7 +44,7 @@ export function ReconciliationSummary({ result, bankMatched, ledgerMatched, sugg
     { section: "matched", count: bankMatched, label: bankMatched === 1 ? "matched bank transaction" : "matched bank transactions", hint: "Matched to your cashbook entries." }
   ];
   return <section aria-labelledby="reconciliation-results-title" className="min-w-0" id="reconciliation-results">
-    <h1 className="scroll-mt-28 text-2xl font-semibold tracking-tight text-slate-950 outline-none sm:text-3xl" id="reconciliation-results-title" tabIndex={-1}>Your comparison is ready</h1>
+    <h1 className="scroll-mt-28 text-2xl font-semibold tracking-tight text-slate-950 outline-none sm:text-3xl" id="reconciliation-results-title" ref={headingRef} tabIndex={-1}>Your comparison is ready</h1>
     <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600" aria-live="polite">{bankMatched} of {result.bank.transactions.length} bank transactions matched to {ledgerMatched} of {result.ledger.transactions.length} cashbook entries.</p>
     <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
       <button className={reconciliationPrimaryButton} onClick={onDownload} type="button"><Download aria-hidden="true" className="h-4 w-4" />{stale ? "Download previous Excel report" : "Download Excel report"}</button>

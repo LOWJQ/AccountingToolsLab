@@ -1,10 +1,10 @@
 "use client";
 
 import { Check, Download, Pencil, Plus } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { toolButtonClass } from "@/components/tools/ToolWorkspace";
 import type { Reconciliation } from "@/lib/reconciliation/types";
-
-export const reconciliationPrimaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:opacity-40";
+import { reconciliationPrimaryButton } from "./styles";
 
 export function ReconciliationDownloadComplete({ result, openCount, format, downloading, onEdit, onNew, onDownload }: {
   result: Reconciliation;
@@ -15,10 +15,15 @@ export function ReconciliationDownloadComplete({ result, openCount, format, down
   onNew: () => void;
   onDownload: () => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return <section aria-labelledby="reconciliation-complete-title" className="mx-auto max-w-2xl py-8 sm:py-12">
     <div className="flex items-center gap-3">
       <Check aria-hidden="true" className="h-6 w-6 shrink-0 text-slate-700" />
-      <h1 className="scroll-mt-28 text-2xl font-semibold tracking-tight text-slate-950 outline-none sm:text-3xl" id="reconciliation-complete-title" tabIndex={-1}>Your report is ready</h1>
+      <h1 className="scroll-mt-28 text-2xl font-semibold tracking-tight text-slate-950 outline-none sm:text-3xl" id="reconciliation-complete-title" ref={headingRef} tabIndex={-1}>Your report is ready</h1>
     </div>
     <p className="mt-3 text-sm leading-6 text-slate-600" role="status">{downloading ? "Preparing Excel working paper…" : `Your ${format} download has started. Open it in Excel or your spreadsheet app.`}</p>
     <dl className="mt-7 space-y-3 border-y border-slate-200 py-5 text-sm">

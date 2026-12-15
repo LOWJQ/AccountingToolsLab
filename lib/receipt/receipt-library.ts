@@ -9,8 +9,8 @@ export const RECEIPT_LIBRARY_KEY = "atl-receipt-library-v1";
 const MAX_SAVED_RECEIPTS = 50;
 export const MAX_RECEIPT_BACKUP_BYTES = 4 * 1024 * 1024;
 type ProfileKeys = "businessName" | "businessContact" | "businessAddress" | "businessLogoDataUrl";
-export type ReceiptProfile = Pick<ReceiptData, ProfileKeys>;
-export type SavedReceipt = { id: string; updatedAt: string; fields: Omit<ReceiptData, ProfileKeys> };
+type ReceiptProfile = Pick<ReceiptData, ProfileKeys>;
+type SavedReceipt = { id: string; updatedAt: string; fields: Omit<ReceiptData, ProfileKeys> };
 export type ReceiptLibrary = {
   kind: "accountingtoolslab-receipts";
   version: 1;

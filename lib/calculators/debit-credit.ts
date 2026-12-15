@@ -7,8 +7,8 @@ export type AccountType =
   | "dividends";
 
 export type AccountEffect = "increase" | "decrease";
-export type DebitCreditAnswer = "Debit" | "Credit";
-export type NormalBalance = "Debit" | "Credit";
+type DebitCreditAnswer = "Debit" | "Credit";
+type NormalBalance = "Debit" | "Credit";
 
 export type DebitCreditInput = {
   accountType?: AccountType | null;
@@ -83,5 +83,3 @@ export function checkDebitCredit(input: DebitCreditInput): DebitCreditResult {
     explanation: `${accountLabel} has a normal ${normalBalance.toLowerCase()} balance, so ${effectLabel.toLowerCase()} this account means recording a ${answer.toLowerCase()}.`
   };
 }
-
-export { accountLabels, normalBalances };

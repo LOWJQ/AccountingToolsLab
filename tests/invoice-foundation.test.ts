@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   calculateInvoiceTotals,
   calculateInvoiceLineItems,
+  calculateInvoiceTotalsFromLineItems,
   parseInvoiceMoneyAmount,
   parseInvoicePercentage,
   parseInvoiceQuantity,
@@ -914,6 +915,42 @@ test("multiline terms passes validation", () => {
     ),
     []
   );
+});
+
+test("cached line totals remain reusable across discount, tax and shipping changes", () => {
+  const invoice = createInvoice();
+  const lines = calculateInvoiceLineItems(invoice.items);
+  lines.forEach(Object.freeze);
+  Object.freeze(lines);
+
+  assert.equal(calculateInvoiceTotalsFromLineItems(invoice, lines).total, 200);
+  const discounted = createInvoice({ discount: { enabled: true, type: "fixed", value: "25" } });
+  assert.equal(calculateInvoiceTotalsFromLineItems(discounted, lines).total, 175);
+  const taxed = createInvoice({
+    discount: discounted.discount,
+    tax: { enabled: true, type: "percentage", value: "8" },
+    shipping: { enabled: true, amount: "5" }
+  });
+  assert.equal(calculateInvoiceTotalsFromLineItems(taxed, lines).total, 194);
+  assert.equal(calculateInvoiceTotalsFromLineItems(invoice, lines).total, 200);
+  assert.equal(lines[0].lineTotal, 200);
+});
+
+test("precalculated fractional lines retain cent rounding with percentage discount and tax", () => {
+  const invoice = createInvoice({
+    items: [
+      { id: "half", description: "Half unit", quantity: "0.5", unitPrice: "100.05" },
+      { id: "two", description: "Two units", quantity: "2", unitPrice: "20.15" }
+    ],
+    discount: { enabled: true, type: "percentage", value: "10" },
+    tax: { enabled: true, type: "percentage", value: "8" },
+    shipping: { enabled: true, amount: "4.50" }
+  });
+  const totals = calculateInvoiceTotalsFromLineItems(invoice, calculateInvoiceLineItems(invoice.items));
+  assert.equal(totals.subtotal, 90.33);
+  assert.equal(totals.discountAmount, 9.03);
+  assert.equal(totals.taxAmount, 6.50);
+  assert.equal(totals.total, 92.30);
 });
 
 test("missing terms from old draft shape does not fail validation", () => {

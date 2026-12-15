@@ -1,4 +1,4 @@
-export type PrepaymentMethod = "monthly" | "daily";
+type PrepaymentMethod = "monthly" | "daily";
 export type PrepaymentInput = {
   amount: string;
   startDate: string;
@@ -7,7 +7,7 @@ export type PrepaymentInput = {
 };
 export type PrepaymentField = "amount" | "startDate" | "endDate" | "method";
 export type PrepaymentErrors = Partial<Record<PrepaymentField, string>>;
-export type PrepaymentPeriod = {
+type PrepaymentPeriod = {
   month: string;
   startDate: string;
   endDate: string;

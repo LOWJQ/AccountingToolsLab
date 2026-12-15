@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
 import "./globals.css";
@@ -9,17 +9,11 @@ import { Header } from "@/components/layout/Header";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { createOrganizationSchema, createWebsiteSchema } from "@/lib/seo/schema";
 import { siteConfig } from "@/lib/seo/site";
+import { navigationMenus } from "@/lib/data/navigation";
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap"
-});
-
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  variable: "--font-playfair",
-  weight: ["600", "700", "800", "900"],
   display: "swap"
 });
 
@@ -65,7 +59,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en-MY" className={`${inter.variable} ${playfair.variable}`}>
+    <html lang="en-MY" className={inter.variable}>
       <body className={inter.className}>
         {/* Emitted here rather than on the homepage so the @id references
             other nodes make (Article publisher, WebSite publisher) resolve
@@ -73,7 +67,7 @@ export default function RootLayout({
         <JsonLd data={createOrganizationSchema()} />
         <JsonLd data={createWebsiteSchema()} />
         <CurrencyProvider>
-          <Header />
+          <Header menus={navigationMenus} />
           {children}
           <Footer />
         </CurrencyProvider>

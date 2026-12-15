@@ -1,0 +1,4 @@
+{
+  "entry": ["tests/**/*.test.ts", "scripts/*.mjs"],
+  "project": ["**/*.{ts,tsx,js,mjs,css}", "!node_modules/**", "!.next/**", "!.test-dist/**"]
+}

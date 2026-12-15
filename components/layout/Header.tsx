@@ -26,58 +26,9 @@ import {
   isCurrencyCode,
   type CurrencyOption
 } from "@/lib/currency";
-import { guides } from "@/lib/data/guides";
-import { navTools } from "@/lib/data/tools";
+import type { NavigationMenu, NavigationMenuKey, NavigationMenus } from "@/types/navigation";
 
-type DesktopMenuKey = "guides" | "tools";
-
-type MenuItem = {
-  description: string;
-  href: string;
-  label: string;
-};
-
-type MegaMenuConfig = {
-  eyebrow: string;
-  items: MenuItem[];
-  summary: string;
-  title: string;
-  viewAllHref: string;
-  viewAllLabel: string;
-};
-
-const toolItems: MenuItem[] = navTools.map((tool) => ({
-  label: tool.menuTitle ?? tool.name,
-  href: tool.href,
-  description: tool.menuDescription
-}));
-
-const guideItems: MenuItem[] = guides
-  .filter((guide) => guide.status === "available")
-  .map((guide) => ({
-    label: guide.menuTitle ?? guide.title,
-    href: guide.href,
-    description: guide.menuDescription
-  }));
-
-const megaMenus: Record<DesktopMenuKey, MegaMenuConfig> = {
-  tools: {
-    eyebrow: "Tools",
-    title: "Accounting tools",
-    summary: "Open the calculators and checkers people use most for everyday accounting work.",
-    items: toolItems,
-    viewAllHref: "/tools",
-    viewAllLabel: "View all tools"
-  },
-  guides: {
-    eyebrow: "Guides",
-    title: "Accounting guides",
-    summary: "Browse practical walkthroughs for invoices, bookkeeping, SST, and accounting basics.",
-    items: guideItems,
-    viewAllHref: "/guides",
-    viewAllLabel: "View all guides"
-  }
-};
+type DesktopMenuKey = NavigationMenuKey;
 
 /**
  * Currency display names and country lists exist only to populate this
@@ -356,18 +307,16 @@ function CurrencySelector() {
 }
 
 function MegaMenuPanel({
-  menuKey,
+  menu,
   onNavigate,
   panelRef,
   surfaceRef
 }: {
-  menuKey: DesktopMenuKey;
+  menu: NavigationMenu;
   onNavigate: () => void;
   panelRef: RefObject<HTMLDivElement>;
   surfaceRef: RefObject<HTMLDivElement>;
 }) {
-  const menu = megaMenus[menuKey];
-
   return (
     <div className="absolute inset-x-0 top-full z-30 pt-1" ref={panelRef}>
       <div className="mx-auto max-w-[1400px] px-3 sm:px-5 lg:px-6">
@@ -421,7 +370,7 @@ function MegaMenuPanel({
   );
 }
 
-export function Header() {
+export function Header({ menus }: { menus: NavigationMenus }) {
   const [desktopMenu, setDesktopMenu] = useState<DesktopMenuKey | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileExpandedSection, setMobileExpandedSection] = useState<DesktopMenuKey | null>(null);
@@ -440,17 +389,6 @@ export function Header() {
     setIsMobileMenuOpen(false);
     setMobileExpandedSection(null);
   }
-
-  useEffect(() => {
-    const desktopQuery = window.matchMedia("(min-width: 768px)");
-    function handleBreakpointChange() {
-      setDesktopMenu(null);
-      setIsMobileMenuOpen(false);
-      setMobileExpandedSection(null);
-    }
-    desktopQuery.addEventListener("change", handleBreakpointChange);
-    return () => desktopQuery.removeEventListener("change", handleBreakpointChange);
-  }, []);
 
   function openDesktopMenu(menu: DesktopMenuKey) {
     setDesktopMenu(menu);
@@ -561,47 +499,40 @@ export function Header() {
   }, [desktopMenu]);
 
   useEffect(() => {
+    const element = headerRef.current;
+    if (!element) return;
+    const header: HTMLElement = element;
+
+    const desktopQuery = window.matchMedia("(min-width: 768px)");
     let frameId = 0;
     let headerOffset = 0;
+    let headerHeight = header.offsetHeight;
     let previousScrollY = window.scrollY;
-    const header = headerRef.current;
+    let lastOffset: number | undefined;
+    let lastHeight: number | undefined;
 
-    function applyHeaderOffset(header: HTMLElement, headerHeight: number, nextOffset: number) {
+    function applyHeaderOffset(nextOffset: number) {
       headerOffset = Math.min(Math.max(nextOffset, 0), headerHeight);
+      const nextVisibleHeight = headerHeight - headerOffset;
+      if (headerOffset === lastOffset && headerHeight === lastHeight) return;
+      lastOffset = headerOffset;
+      lastHeight = headerHeight;
       const visibilityProgress = headerHeight > 0 ? 1 - headerOffset / headerHeight : 1;
       header.style.setProperty("--header-offset", `${headerOffset}px`);
-      header.style.setProperty("--header-visibility", `${Math.max(visibilityProgress, 0)}`);
+      header.style.setProperty("--header-visibility", `${visibilityProgress}`);
       document.documentElement.style.setProperty(
         "--site-header-visible-height",
-        `${headerHeight - headerOffset}px`
+        `${nextVisibleHeight}px`
       );
     }
 
     function updateHeaderOffset() {
       frameId = 0;
 
-      const currentScrollY = window.scrollY;
-      const headerHeight = header?.offsetHeight ?? 0;
-
-      // Keep mobile navigation and tool actions stable while reading or typing.
-      // The original scroll-away behavior stays in place at desktop widths.
-      if (header && window.matchMedia("(max-width: 767px)").matches) {
-        previousScrollY = currentScrollY;
-        applyHeaderOffset(header, headerHeight, 0);
-        return;
-      }
-
-      if (!header || currentScrollY <= 0 || headerHeight <= 0) {
-        previousScrollY = 0;
-        if (header) {
-          applyHeaderOffset(header, headerHeight, 0);
-        }
-        return;
-      }
-
+      const currentScrollY = Math.max(0, window.scrollY);
       const scrollDelta = currentScrollY - previousScrollY;
       previousScrollY = currentScrollY;
-      applyHeaderOffset(header, headerHeight, headerOffset + scrollDelta);
+      applyHeaderOffset(currentScrollY === 0 ? 0 : headerOffset + scrollDelta);
     }
 
     function handleScroll() {
@@ -612,19 +543,41 @@ export function Header() {
       frameId = window.requestAnimationFrame(updateHeaderOffset);
     }
 
-    if (header) applyHeaderOffset(header, header.offsetHeight, 0);
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll);
+    function syncScrollMode() {
+      // The mobile header stays pinned, so it needs no scroll listener.
+      window.removeEventListener("scroll", handleScroll);
+      if (frameId) window.cancelAnimationFrame(frameId);
+      frameId = 0;
+      previousScrollY = Math.max(0, window.scrollY);
+      applyHeaderOffset(0);
+      if (desktopQuery.matches) window.addEventListener("scroll", handleScroll, { passive: true });
+    }
+
+    function handleBreakpointChange() {
+      setDesktopMenu(null);
+      setIsMobileMenuOpen(false);
+      setMobileExpandedSection(null);
+      syncScrollMode();
+    }
+
+    const heightObserver = new ResizeObserver(() => {
+      headerHeight = header.offsetHeight;
+      applyHeaderOffset(headerOffset);
+    });
+    heightObserver.observe(header, { box: "border-box" });
+    desktopQuery.addEventListener("change", handleBreakpointChange);
+    syncScrollMode();
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      desktopQuery.removeEventListener("change", handleBreakpointChange);
+      heightObserver.disconnect();
       if (frameId) {
         window.cancelAnimationFrame(frameId);
       }
 
-      header?.style.removeProperty("--header-offset");
-      header?.style.removeProperty("--header-visibility");
+      header.style.removeProperty("--header-offset");
+      header.style.removeProperty("--header-visibility");
       document.documentElement.style.removeProperty("--site-header-visible-height");
     };
   }, []);
@@ -728,7 +681,7 @@ export function Header() {
 
           {desktopMenu ? (
             <MegaMenuPanel
-              menuKey={desktopMenu}
+              menu={menus[desktopMenu]}
               onNavigate={() => setDesktopMenu(null)}
               panelRef={desktopMenuPanelRef}
               surfaceRef={desktopMenuSurfaceRef}
@@ -768,7 +721,7 @@ export function Header() {
             </div>
 
             {(["tools", "guides"] as DesktopMenuKey[]).map((sectionKey) => {
-              const menu = megaMenus[sectionKey];
+              const menu = menus[sectionKey];
               const isExpanded = mobileExpandedSection === sectionKey;
 
               return (

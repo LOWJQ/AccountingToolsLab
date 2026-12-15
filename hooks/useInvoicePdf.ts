@@ -51,17 +51,23 @@ export function useInvoicePdf({
   } | null>(null);
   const previewTabsRef = useRef<Array<{ tab: Window; url: string }>>([]);
   const generatingRef = useRef(false);
+  const [hasOpenPreviews, setHasOpenPreviews] = useState(false);
 
   useEffect(() => {
+    if (!hasOpenPreviews) return;
     const timer = window.setInterval(() => {
       previewTabsRef.current = previewTabsRef.current.filter((preview) => {
         if (!preview.tab.closed) return true;
         URL.revokeObjectURL(preview.url);
         return false;
       });
+      if (previewTabsRef.current.length === 0) setHasOpenPreviews(false);
     }, 1000);
+    return () => window.clearInterval(timer);
+  }, [hasOpenPreviews]);
+
+  useEffect(() => {
     return () => {
-      window.clearInterval(timer);
       previewTabsRef.current.forEach((preview) => URL.revokeObjectURL(preview.url));
       previewTabsRef.current = [];
     };
@@ -98,6 +104,7 @@ export function useInvoicePdf({
           return;
         }
         previewTabsRef.current.push({ tab: preview.tab, url: preview.url });
+        setHasOpenPreviews(true);
         result = preview.pdf;
       } else {
         result = await generatePdf();

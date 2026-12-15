@@ -5,9 +5,9 @@ import {
 
 export type SstCalculationMode = "add" | "remove";
 
-export type SstCategoryGroup = "service" | "goods" | "manual";
+type SstCategoryGroup = "service" | "goods" | "manual";
 
-export type SstRateType = "percentage" | "fixed" | "manual";
+type SstRateType = "percentage" | "fixed" | "manual";
 
 export type SstMalaysiaCategory = {
   id: string;
@@ -134,7 +134,7 @@ export type FixedSstCategory = SstMalaysiaCategory & {
   fixedAmount: number;
 };
 
-export type SstInvoiceLineItemInput = {
+type SstInvoiceLineItemInput = {
   id?: string;
   description?: string;
   quantity: number | null | undefined;
@@ -160,7 +160,7 @@ export type CalculatedSstInvoiceLineItem = {
   explanation: string;
 };
 
-export type SstInvoiceGroupTotal = {
+type SstInvoiceGroupTotal = {
   key: string;
   categoryId: string;
   categoryLabel: string;

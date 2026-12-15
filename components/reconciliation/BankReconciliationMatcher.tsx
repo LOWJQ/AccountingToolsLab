@@ -1,11 +1,11 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { ImportFilePanel, emptyImport, type ImportState } from "./ImportFilePanel";
-import { ReconciliationResults } from "./ReconciliationResults";
-import { ReconciliationDownloadComplete, reconciliationPrimaryButton } from "./ReconciliationDownloadComplete";
+import { reconciliationPrimaryButton } from "./styles";
 import { downloadBlob, downloadCsv } from "@/lib/utils/download-blob";
 import { createReport } from "@/lib/reconciliation/report";
 import { getReview } from "@/lib/reconciliation/review";
@@ -13,6 +13,11 @@ import { toolButtonClass, toolInputClass } from "@/components/tools/ToolWorkspac
 import { useReconciliationWorker } from "@/hooks/useReconciliationWorker";
 import { inferHeaderRow, inferMapping, mappingError, tableFromDocument } from "@/lib/reconciliation/csv";
 import { MAX_CSV_BYTES, type CsvDocument, type ImportInput, type Match, type MatchOptions, type Reconciliation, type Source } from "@/lib/reconciliation/types";
+
+const ReconciliationResults = dynamic(() => import("./ReconciliationResults").then(module => module.ReconciliationResults), {
+  loading: () => <p className="py-5 text-sm text-slate-600" role="status">Loading comparison results…</p>
+});
+const ReconciliationDownloadComplete = dynamic(() => import("./ReconciliationDownloadComplete").then(module => module.ReconciliationDownloadComplete));
 
 function createImport(document: CsvDocument, name: string, source: Source): ImportState {
   const headerRow = inferHeaderRow(document);
@@ -64,9 +69,8 @@ export function BankReconciliationMatcher({ onStageChange }: { onStageChange?: (
   useEffect(() => {
     onStageChange?.(stage);
     const frame = window.requestAnimationFrame(() => {
-      const heading = document.getElementById(stage === "files" ? "bank-choose" : stage === "download" ? "reconciliation-complete-title" : "reconciliation-results-title");
       if (stage !== "files" || comparisonId > 0) {
-        heading?.focus({ preventScroll: true });
+        if (stage === "files") document.getElementById("bank-choose")?.focus({ preventScroll: true });
         document.getElementById("reconciliation-workflow")?.scrollIntoView({ block: "start" });
       }
     });

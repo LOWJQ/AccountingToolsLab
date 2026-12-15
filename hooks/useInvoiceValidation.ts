@@ -2,7 +2,8 @@
 
 import { useCallback, useMemo } from "react";
 import {
-  calculateInvoiceWithLineItems,
+  calculateInvoiceLineItems,
+  calculateInvoiceTotalsFromLineItems,
   parseInvoiceMoneyAmount,
   parseInvoiceQuantity
 } from "@/lib/invoice/invoice-calculations";
@@ -64,11 +65,15 @@ export function useInvoiceValidation(
   lineItems: InvoiceLineItem[],
   displayOptions: InvoiceValidationDisplayOptions = {}
 ) {
-  const invoiceCalculation = useMemo(
-    () => calculateInvoiceWithLineItems(invoiceData),
-    [invoiceData]
+  const calculatedLineItems = useMemo(
+    () => calculateInvoiceLineItems(lineItems),
+    [lineItems]
   );
-  const { calculation, lineItems: calculatedLineItems } = invoiceCalculation;
+  const { discount, tax, shipping } = invoiceData;
+  const calculation = useMemo(
+    () => calculateInvoiceTotalsFromLineItems({ discount, tax, shipping }, calculatedLineItems),
+    [calculatedLineItems, discount, tax, shipping]
+  );
   const validationErrors = useMemo(
     () => getInvoiceExportErrors(invoiceData, calculation.subtotal),
     [calculation.subtotal, invoiceData]

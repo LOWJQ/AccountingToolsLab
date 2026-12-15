@@ -3,9 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { EditableInput, EditableTextarea, EditableInvoiceActions, EditableInvoiceLogo, EditableInvoiceLineItems, EditableInvoiceTotals } from "@/components/invoice/EditableInvoiceCanvas";
-import { InvoiceDownloadComplete } from "@/components/invoice/InvoiceDownloadComplete";
-import { InvoiceModals } from "@/components/invoice/InvoiceModals";
-import { SavedInvoicesModal } from "@/components/invoice/SavedInvoicesModal";
+import { InvoiceDownloadComplete, InvoiceModals, SavedInvoicesModal } from "@/components/invoice/InvoiceViews";
 import { SelectMenu } from "@/components/ui/SelectMenu";
 import { useReceiptLibrary } from "@/hooks/useReceiptLibrary";
 import { useInvoicePdf } from "@/hooks/useInvoicePdf";
@@ -17,7 +15,6 @@ import { INVOICE_TEXT_MAX_LENGTHS } from "@/lib/invoice/invoice-limits";
 import { DEFAULT_INVOICE_TAX } from "@/lib/invoice/invoice-types";
 import { createDefaultInvoiceLineItem } from "@/lib/invoice/invoice-defaults";
 import { createReceiptPdfLabels, toInvoiceDocument } from "@/lib/receipt/receipt-document";
-import { receiptFromLibrary } from "@/lib/receipt/receipt-library";
 import { RECEIPT_PAYMENT_METHODS } from "@/lib/receipt/receipt-types";
 
 const receiptWording = (message: string) => message.replace(/Invoice/g, "Receipt").replace(/invoice/g, "receipt");
@@ -42,7 +39,7 @@ export function ReceiptGenerator({ onCompletionChange }: { onCompletionChange?: 
   const entries = useMemo(() => historyOpen ? library.receipts.map(entry => ({
     id: entry.id, invoiceNumber: entry.fields.receiptNumber, customerName: entry.fields.receivedFrom,
     currency: entry.fields.currency, updatedAt: entry.updatedAt,
-    total: calculateInvoiceWithLineItems(toInvoiceDocument(receiptFromLibrary(library, entry.id)!)).calculation.total
+    total: calculateInvoiceWithLineItems(entry.fields).calculation.total
   })) : [], [historyOpen, library]);
 
   function touch(field: string) { setTouchedFields(current => new Set(current).add(field)); }
@@ -132,15 +129,15 @@ export function ReceiptGenerator({ onCompletionChange }: { onCompletionChange?: 
         </section>
       </div>
     </div>}
-    <SavedInvoicesModal documentKind="receipt" currentInvoiceId={library.activeId} invoices={entries} isOpen={historyOpen} onClose={() => setHistoryOpen(false)}
+    {historyOpen ? <SavedInvoicesModal documentKind="receipt" currentInvoiceId={library.activeId} invoices={entries} isOpen={historyOpen} onClose={() => setHistoryOpen(false)}
       onOpenInvoice={id => { draft.openReceipt(id); pdf.returnToEditor(); setHistoryOpen(false); setTouchedFields(new Set()); setActionError(""); }}
       onDuplicate={id => beginNew(id)} onDelete={id => { draft.deleteReceipt(id); if (id === library.activeId) pdf.returnToEditor(); }}
       onExportBackup={draft.exportBackup} onImportBackup={async file => {
         const result = await draft.importBackup(file);
         if (result.ok) { pdf.returnToEditor(); setTouchedFields(new Set()); setActionError(""); }
         return result;
-      }} />
-    <InvoiceModals documentKind="receipt" isClearEverythingModalOpen={resetOpen} onCancelClearEverything={() => setResetOpen(false)}
-      onConfirmClearEverything={() => { draft.resetReceipt(); pdf.returnToEditor(); setResetOpen(false); setTouchedFields(new Set()); setActionError(""); }} />
+      }} /> : null}
+    {resetOpen ? <InvoiceModals documentKind="receipt" isClearEverythingModalOpen={resetOpen} onCancelClearEverything={() => setResetOpen(false)}
+      onConfirmClearEverything={() => { draft.resetReceipt(); pdf.returnToEditor(); setResetOpen(false); setTouchedFields(new Set()); setActionError(""); }} /> : null}
   </>;
 }

@@ -1,4 +1,4 @@
-export type ToolStatus = "planned" | "mvp";
+type ToolStatus = "planned" | "mvp";
 
 /**
  * How a tool is grouped on the tools directory. Generators produce a document

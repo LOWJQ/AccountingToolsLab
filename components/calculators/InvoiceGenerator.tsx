@@ -10,9 +10,7 @@ import {
 import { todayIsoDate } from "@/lib/utils/format-date";
 import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { EditableInvoiceCanvas } from "@/components/invoice/EditableInvoiceCanvas";
-import { InvoiceModals } from "@/components/invoice/InvoiceModals";
-import { InvoiceDownloadComplete } from "@/components/invoice/InvoiceDownloadComplete";
-import { SavedInvoicesModal } from "@/components/invoice/SavedInvoicesModal";
+import { InvoiceModals, InvoiceDownloadComplete, SavedInvoicesModal } from "@/components/invoice/InvoiceViews";
 import { mergeInvoice, splitInvoice } from "@/lib/invoice/invoice-library";
 import { getCurrencyOption, isCurrencyCode } from "@/lib/currency";
 import {
@@ -629,13 +627,13 @@ export function InvoiceGenerator({ onCompletionChange }: { onCompletionChange?: 
         )}
       </div>
 
-      <InvoiceModals
+      {isClearEverythingModalOpen ? <InvoiceModals
         isClearEverythingModalOpen={isClearEverythingModalOpen}
         onCancelClearEverything={() => setIsClearEverythingModalOpen(false)}
         onConfirmClearEverything={confirmClearEverything}
-      />
+      /> : null}
 
-      <SavedInvoicesModal
+      {isSavedInvoicesModalOpen ? <SavedInvoicesModal
         currentInvoiceId={pdfStage === "downloaded" ? "" : currentInvoiceId}
         invoices={savedInvoices}
         isOpen={isSavedInvoicesModalOpen}
@@ -645,7 +643,7 @@ export function InvoiceGenerator({ onCompletionChange }: { onCompletionChange?: 
         onExportBackup={exportBackup}
         onImportBackup={importBackup}
         onOpenInvoice={handleOpenSavedInvoice}
-      />
+      /> : null}
     </div>
   );
 }

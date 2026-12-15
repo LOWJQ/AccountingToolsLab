@@ -26,7 +26,7 @@ export type FinancialRatioResult = {
   warnings: string[];
 };
 
-export type RatioField = {
+type RatioField = {
   key: string;
   label: string;
 };

@@ -8,7 +8,7 @@ import { buildInvoicePdfFileName } from "./invoice-pdf";
 import type { InvoiceData } from "./invoice-types";
 
 type PdfColor = [number, number, number];
-export type InvoicePdfWarning = "business-logo-skipped" | "payment-qr-skipped";
+type InvoicePdfWarning = "business-logo-skipped" | "payment-qr-skipped";
 export type InvoicePdfGenerationResult = {
   /** Present only when the caller asked for "blob" instead of a download. */
   blob?: Blob;

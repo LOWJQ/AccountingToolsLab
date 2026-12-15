@@ -23,7 +23,7 @@ export type MsicCode = EInvoiceCode & {
  * in by annual turnover; new businesses and exemption exceptions can have
  * different implementation dates.
  */
-export type EInvoicePhaseId = "phase-1" | "phase-2" | "phase-3" | "phase-4";
+type EInvoicePhaseId = "phase-1" | "phase-2" | "phase-3" | "phase-4";
 
 export type EInvoicePhase = {
   id: EInvoicePhaseId;

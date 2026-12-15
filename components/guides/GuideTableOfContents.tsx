@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
-export type GuideTableOfContentsItem = {
+type GuideTableOfContentsItem = {
   href: string;
   label: string;
 };

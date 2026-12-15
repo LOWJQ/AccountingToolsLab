@@ -135,8 +135,8 @@ export function calculateInvoiceLineItems(
   });
 }
 
-function calculateInvoiceTotalsFromLineItems(
-  invoice: InvoiceData,
+export function calculateInvoiceTotalsFromLineItems(
+  invoice: Pick<InvoiceData, "discount" | "tax" | "shipping">,
   lineItems: InvoiceLineCalculationResult[]
 ): InvoiceCalculationResult {
   const subtotal = roundMoney(
@@ -176,7 +176,7 @@ function calculateInvoiceTotalsFromLineItems(
 }
 
 export function calculateInvoiceWithLineItems(
-  invoice: InvoiceData
+  invoice: Pick<InvoiceData, "items" | "discount" | "tax" | "shipping">
 ): InvoiceCalculationWithLineItems {
   const lineItems = calculateInvoiceLineItems(invoice.items);
 

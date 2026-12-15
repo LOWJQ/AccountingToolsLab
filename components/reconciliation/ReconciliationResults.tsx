@@ -42,7 +42,11 @@ export function ReconciliationResults({ result, matches, notes, onChange, onNote
     const hasCause = cause === "all" || row.source === cause || result.flags[row.id]?.some(flag => flag.kind === cause);
     return hasCause && (!search || `${row.description} ${row.reference} ${row.date} ${row.cents / 100}`.toLowerCase().includes(search));
   }), [review.unmatched, result.flags, cause, search]);
-  const format = (cents: number) => new Intl.NumberFormat("en-MY", { style: "currency", currency: result.options.currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+  const currency = result.options.currency;
+  const formatter = useMemo(() => new Intl.NumberFormat("en-MY", {
+    style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2
+  }), [currency]);
+  const format = (cents: number) => formatter.format(cents / 100);
   const selectedRows = [...selected].map(id => allRows.get(id)).filter((row): row is Transaction => Boolean(row) && !review.reservedIds.has(row!.id));
   const bankSelected = selectedRows.filter(row => row.source === "bank");
   const ledgerSelected = selectedRows.filter(row => row.source === "ledger");
@@ -50,8 +54,12 @@ export function ReconciliationResults({ result, matches, notes, onChange, onNote
   const ledgerSum = ledgerSelected.reduce((sum, row) => sum + row.cents, 0);
   const sameDirection = selectedRows.every(row => Math.sign(row.cents) === Math.sign(selectedRows[0]?.cents));
   const canMatch = bankSelected.length > 0 && ledgerSelected.length > 0 && bankSum === ledgerSum && sameDirection && !stale;
-  const bankOnly = filtered.filter(row => row.source === "bank");
-  const ledgerOnly = filtered.filter(row => row.source === "ledger");
+  const { bankOnly, ledgerOnly } = useMemo(() => {
+    const bankOnly: Transaction[] = [];
+    const ledgerOnly: Transaction[] = [];
+    for (const row of filtered) (row.source === "bank" ? bankOnly : ledgerOnly).push(row);
+    return { bankOnly, ledgerOnly };
+  }, [filtered]);
   const items = tab === "suggested" ? review.suggested : tab === "matched" ? review.confirmed : tab === "invalid" ? invalid : filtered;
   const pageSize = tab === "suggested" ? 1 : PAGE_SIZE;
   const pages = Math.max(1, Math.ceil((tab === "unmatched" ? Math.max(bankOnly.length, ledgerOnly.length) : items.length) / pageSize));

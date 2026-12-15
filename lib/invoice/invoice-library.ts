@@ -73,7 +73,7 @@ export type InvoiceIndexEntry = {
   updatedAt: string;
 };
 
-export type LibraryFailureReason = "unavailable" | "quota" | "limit" | "not-found" | "error";
+type LibraryFailureReason = "unavailable" | "quota" | "limit" | "not-found" | "error";
 
 export type LibraryResult =
   | { ok: true }

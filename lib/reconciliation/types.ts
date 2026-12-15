@@ -33,10 +33,10 @@ export type Transaction = {
   cents: number;
   originalCells: string[];
 };
-export type InvalidRow = { id: string; source: Source; line: number; cells: string[]; reason: string };
+type InvalidRow = { id: string; source: Source; line: number; cells: string[]; reason: string };
 export type NormalizedImport = { source: Source; name: string; transactions: Transaction[]; invalid: InvalidRow[]; totalCents: number };
-export type MatchMethod = "reference" | "description" | "amount-date" | "combined" | "manual";
-export type MatchState = "automatic" | "suggested" | "accepted" | "manual" | "rejected";
+type MatchMethod = "reference" | "description" | "amount-date" | "combined" | "manual";
+type MatchState = "automatic" | "suggested" | "accepted" | "manual" | "rejected";
 export type Match = { id: string; bankIds: string[]; ledgerIds: string[]; method: MatchMethod; state: MatchState; reason: string };
 export type FlagKind = "ambiguous" | "duplicate" | "transposition" | "bank-fee" | "timing";
 export type Flag = { kind: FlagKind; reason: string; relatedIds?: string[] };

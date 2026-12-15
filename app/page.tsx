@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Playfair_Display } from "next/font/google";
 import type { ReactNode } from "react";
 import {
   ArrowRight,
@@ -14,6 +15,14 @@ import {
 } from "lucide-react";
 import { guideCard } from "@/lib/data/guides";
 import { createMetadata } from "@/lib/seo/metadata";
+
+// The display face is used only by the homepage's bold headings.
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-playfair",
+  weight: "700",
+  display: "swap"
+});
 
 export const metadata = createMetadata({
   absoluteTitle: true,
@@ -420,7 +429,7 @@ function GuideCard({ guide }: { guide: (typeof guideCards)[number] }) {
 
 export default function HomePage() {
   return (
-    <main className="bg-white text-slate-950">
+    <main className={`${playfair.variable} bg-white text-slate-950`}>
       <section className="border-b border-slate-200">
         <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(32rem,1fr)] lg:items-center lg:px-8 lg:py-20">
           <div>

@@ -3,20 +3,51 @@ import type { Match, Reconciliation, Transaction } from "./types";
 const isConfirmed = (match: Match) => match.state === "automatic" || match.state === "accepted" || match.state === "manual";
 
 export function getReview(result: Reconciliation, matches: Match[]) {
-  const confirmed = matches.filter(isConfirmed);
-  const suggested = matches.filter(match => match.state === "suggested");
-  const confirmedIds = new Set(confirmed.flatMap(match => [...match.bankIds, ...match.ledgerIds]));
-  const reservedIds = new Set([...confirmed, ...suggested].flatMap(match => [...match.bankIds, ...match.ledgerIds]));
-  const rows = [...result.bank.transactions, ...result.ledger.transactions];
+  const confirmed: Match[] = [];
+  const suggested: Match[] = [];
+  const confirmedIds = new Set<string>();
+  for (const match of matches) {
+    if (isConfirmed(match)) {
+      confirmed.push(match);
+      for (const id of match.bankIds) confirmedIds.add(id);
+      for (const id of match.ledgerIds) confirmedIds.add(id);
+    } else if (match.state === "suggested") {
+      suggested.push(match);
+    }
+  }
+
+  const reservedIds = new Set(confirmedIds);
+  for (const match of suggested) {
+    for (const id of match.bankIds) reservedIds.add(id);
+    for (const id of match.ledgerIds) reservedIds.add(id);
+  }
+
+  const unmatched: Transaction[] = [];
+  const open: Transaction[] = [];
+  function countMatched(rows: Transaction[]) {
+    let matched = 0;
+    for (const row of rows) {
+      if (confirmedIds.has(row.id)) {
+        matched++;
+      } else {
+        open.push(row);
+        if (!reservedIds.has(row.id)) unmatched.push(row);
+      }
+    }
+    return matched;
+  }
+
+  const bankMatched = countMatched(result.bank.transactions);
+  const ledgerMatched = countMatched(result.ledger.transactions);
   return {
     confirmed,
     suggested,
     confirmedIds,
     reservedIds,
-    unmatched: rows.filter(row => !reservedIds.has(row.id)),
-    open: rows.filter(row => !confirmedIds.has(row.id)),
-    bankMatched: result.bank.transactions.filter(row => confirmedIds.has(row.id)).length,
-    ledgerMatched: result.ledger.transactions.filter(row => confirmedIds.has(row.id)).length
+    unmatched,
+    open,
+    bankMatched,
+    ledgerMatched
   };
 }
 
