@@ -56,6 +56,142 @@ Generated `.next/`, `.test-dist/`, `*.tsbuildinfo`, and `node_modules/` are
 ignored build/runtime output. Keep the source tests and lockfile; they are
 needed to verify behavior and reproduce dependency installations.
 
+## Design system
+
+`tailwind.config.ts` is the bridge between Tailwind and the site’s semantic
+tokens. `app/globals.css` supplies inherited values and the few rules that
+need to apply across routes.
+
+| Level | Ownership and examples |
+| --- | --- |
+| Primitive | Use Tailwind’s palette, text sizes and line heights, spacing, radii, shadows, and transition defaults. `next/font` supplies Inter for site text and Playfair Display 700 for homepage headings. The homepage wrapper scopes `--font-playfair` to that route. |
+| Semantic | CSS aliases resolve to the Tailwind palette with `theme()`. Use `bg-surface` for the shared surface, `text-tool-text` for the tool foreground, `outline-focus` for the keyboard indicator, and `text-field-error` / `border-field-error` for invalid fields. The color aliases currently represent opaque colors. |
+| Component | Shared classes and component variants own anatomy and state. Use `toolInputClass` and `toolButtonClass` for standard calculator controls. The trial-balance grid uses `compactToolInputClass` for denser desktop text. `SelectMenu` owns trigger and option sizing. A component-local custom property is useful when several parts must consume a runtime value, as the sticky editor toolbar does with `--site-header-visible-height`. |
+
+The site uses one light theme. Tokens inherit from the document root, and
+`color-scheme: light` keeps native controls in that theme when the device
+prefers dark. Let the browser supply system colors in forced-colors mode.
+Keep keyboard focus visible with an outline, since box shadows can be
+suppressed in that mode. Use the existing `h-11` or `min-h-11` size for
+standard tool controls. The mobile tool-page rule keeps text entry at 16 px.
+
+Use `z-tool-sticky` (30) for a sticky toolbar, `z-popover` (40) for a
+floating surface above tool content, `z-header` (50) for the global
+header, and `z-modal` (60) for the editor dialog backdrop. Layers inside
+the header are local to its stacking context. Reconciliation’s native
+`dialog.showModal()` uses the browser top layer. The sticky header and
+editor toolbar share `duration-sticky-ui` and disable those transitions
+when reduced motion is requested.
+
+### Visual hierarchy and color
+
+- Keep the base surface white. Use `surface-subtle` for result panes and
+  inset previews, with spacing and a single divider to show their relationship
+  to the parent. A result pane follows its enclosing 8 px workspace corner,
+  inset by the 1 px border.
+- Use the navy `action-primary` treatment for the main action. Secondary
+  commands can be outlined, and contextual links can use text and an
+  underline. Reserve teal and amber status colors for explicit outcomes and
+  cautions. Keep status wording alongside its icon.
+- Use `control-border` for essential field boundaries and the shared focus
+  outline for keyboard states. The control edge and subtle surface share
+  a low-chroma OKLCH hue. Both have in-gamut sRGB fallbacks.
+- Use `shadow-popover` for floating menus. Keep normal cards flat with one
+  visible boundary. The homepage document illustration keeps its
+  illustrative depth, and editor dialogs keep a solid tinted backdrop and
+  dialog elevation. Use Lucide’s default 2-unit stroke and 16 px inline icons
+  for standard actions and disclosures. Larger icons suit mobile navigation
+  and standalone completion states.
+
+### Typography and typesetting
+
+- Use `page-title` for compact page headings, `article-title` for editorial
+  headings, and `section-title` for the responsive section tier. These roles
+  balance short multiline headings. Use `reading-copy` for lead and body
+  prose at 16 px with 28 px line spacing and a maximum measure of 70ch. Guide
+  articles share that measure for prose while allowing tables to use the
+  full content width.
+- Keep Inter for the interface and body, and use Playfair Display 700 on
+  the homepage. The shipped Inter has a weight axis and both faces have
+  their own x-height and cap height. Neither asset exposes an optical-size
+  axis. Keep Next’s adjusted font fallbacks and swap behavior. Let native
+  shaping and system fallback handle scripts outside the supplied glyphs.
+- Keep default numeral spacing in prose. Right-align comparable amounts
+  with tabular figures at consistent precision in numeric columns. Use
+  `tool-result-value` for large values that must fit a results panel.
+  Currency text continues to come from the locale formatter, including
+  separator and symbol placement.
+
+### Component contracts and states
+
+- Compose `ToolWorkspace` with its existing input and result slots. Keep
+  route-level layout in `Container` and `ToolPageLayout`. Prefer a native
+  button for actions and a link for navigation. Add a prop when a caller
+  needs a real variant and keep defaults compatible.
+- Use `ToolSelectField` for a labeled tool select. It supplies the regular
+  44 px / 16 px menu variant and accepts an optional trigger ID. Direct
+  `SelectMenu` usage keeps the compact desktop size by default. The trigger
+  owns expansion and each option owns selection. Keyboard users can move
+  through the options, jump to either end, commit with Enter or Space, and
+  close with Escape or Tab out. Empty menus have a disabled trigger.
+- Keep focus and validation independent. An invalid editable field exposes
+  `aria-invalid` and uses the error border. Associate explanatory copy with
+  `aria-describedby` when available. A disabled field uses native
+  `disabled`. For async actions, keep a clear pending label and guard
+  against repeat submissions. Give icon-only controls an accessible name and
+  hide decorative icons from assistive technology. Use Lucide and the
+  existing 16 px action icon size by default.
+- Keep document workflow state in its feature. The editor dialogs share a
+  backdrop and focus-trap utility. Focus the safe action in a destructive
+  confirmation. Keep the current explicit tool slots and typed props until
+  several callers need a shared behavior-only, compound, or polymorphic
+  API. Document state transitions before adding a new workflow.
+
+### Approved exceptions and follow-up
+
+- PDF, spreadsheet and print output have their own typography, color,
+  and size constraints. The editable invoice and receipt canvases keep
+  their document-specific controls. Apply site theme tokens to the browser
+  controls around those documents.
+- The searchable currency picker, SST selector and contact topic selector
+  still own their behavior. Currency search, SST field presentation and
+  contact validation are distinct requirements. Revisit keyboard and
+  focus parity before migrating the non-searchable menus. The contact and
+  tool pages also retain their existing stone and slate treatments.
+- Some legacy controls and content cards still carry local color, shadow and
+  radius recipes. Consolidate them when changing those surfaces and the
+  shared visual role is clear. Review keyboard focus restoration in mobile
+  editor actions and type-ahead behavior in custom selectors with that work.
+
+### Checking for visual drift
+
+Use the same browser, viewport, route, and fixture data to compare before
+and after changes. Start with the homepage, tool directory, trial balance,
+prepayment schedule, invoice and reconciliation. Check a narrow phone
+viewport and a desktop viewport. Include open menus and dialogs, keyboard
+focus, disabled or invalid inputs, and reduced motion and forced colors when
+those states are affected. Record expected changes in the review. This
+repository uses manual browser comparisons and has no committed screenshot
+baseline or browser test dependency.
+
+## Tool page content
+
+Put the working tool first. Use the introduction to state the outcome and
+surface limitations that matter before someone enters data. Below the tool,
+explain how to interpret the result and give an example when it adds something
+the interface cannot show. Keep privacy, storage and compliance details visible
+where a user needs them to make a decision.
+
+Use native disclosure for optional worked examples and recurring questions.
+Keep the answers in the initial HTML and use the same FAQ data for visible
+answers and structured data. Link to an existing guide for extended examples or
+theory. Use compact related-tool links for the next task.
+
+When revising a tool, review available Search Console queries and keep useful
+answers to relevant intents. Update the tool’s sitemap date for substantial
+content changes. Use the [Google Search people-first content guidance](https://developers.google.com/search/docs/fundamentals/creating-helpful-content)
+to review whether the page helps someone complete the task.
+
 ## Environment
 
 The canonical production URL is configured in `lib/seo/site.ts`:

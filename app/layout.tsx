@@ -60,7 +60,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-MY" className={inter.variable}>
-      <body className={inter.className}>
+      <body>
         {/* Emitted here rather than on the homepage so the @id references
             other nodes make (Article publisher, WebSite publisher) resolve
             on every page instead of dangling. */}

@@ -3,11 +3,11 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
 import { SoftwareApplicationJsonLd } from "@/components/seo/SoftwareApplicationJsonLd";
 import { FAQSection } from "@/components/tools/FAQSection";
+import { RelatedToolLinks } from "@/components/tools/RelatedToolLinks";
 import { RelatedGuideCard } from "@/components/tools/RelatedGuideCard";
 import { ToolPageLayout } from "@/components/tools/ToolPageLayout";
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/seo/site";
-import { ArrowRight, Check } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = createMetadata({
@@ -53,29 +53,6 @@ const trialBalanceFaqs = [
     answer:
       "Use a trial balance calculator before preparing financial statements, after posting ledger balances, or whenever you want to review whether your debit and credit totals agree."
   }
-];
-
-const trialBalanceSteps = [
-  "Enter an account name for each ledger balance you want to check.",
-  "Type the amount in either the debit or credit column for that row.",
-  "Review the running totals to see whether the trial balance is balanced.",
-  "Use the difference shown to spot entries that may need correction.",
-  "Add or remove rows as needed until your account list matches your worksheet."
-];
-
-const trialBalanceBenefits = [
-  "Quickly check whether total debits equal total credits.",
-  "Simple worksheet layout for students and small businesses.",
-  "Helps identify missing, duplicate, or incorrect entries.",
-  "Useful before preparing financial statements.",
-  "Supports accurate bookkeeping and reporting."
-];
-
-const commonChecks = [
-  "Look for missing entries if an account balance was left out of the worksheet.",
-  "Check for wrong-side posting when a debit is entered as a credit or the reverse.",
-  "Review duplicate amounts that may have been entered twice by mistake.",
-  "Compare the unbalanced totals and difference to narrow down where to investigate first."
 ];
 
 const relatedTools = [
@@ -138,110 +115,40 @@ export default function TrialBalanceCalculatorPage() {
       </nav>
 
       <div className="max-w-5xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="page-title text-slate-950">
           Free Trial Balance Calculator
         </h1>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           Enter account balances in the debit or credit column to generate a clean trial balance
           worksheet layout, total both sides, and check whether the trial balance is balanced.
         </p>
       </div>
       <TrialBalanceCalculator />
 
-      {/* Sits below the tool: someone arriving from a search for a calculator
-          wants the calculator, not an essay. The wording is kept self-contained
-          so it still reads correctly when an answer engine lifts it away from
-          the surrounding page. */}
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           How do you calculate a trial balance?
         </h2>
-        <p className="mt-3 text-base leading-7 text-black">
-          List every ledger account balance, place each amount in either the debit or the
-          credit column, total each column, and compare the two. The trial balance is balanced
-          when total debits equal total credits.
+        <p className="mt-3 reading-copy text-black">
+          Enter each ledger balance once, on its debit or credit side. Compare the column totals. If
+          they differ, check for missing balances, duplicates, or amounts entered on the wrong side.
+          A difference divisible by 9 can be a clue that two digits were swapped. See{" "}
+          <Link className="underline underline-offset-4" href="/guides/why-trial-balance-not-balancing">
+            why a trial balance may not balance
+          </Link>{" "}
+          for worked checks.
         </p>
-        <p className="mt-3 text-base leading-7 text-black">
-          A balanced trial balance proves the arithmetic, not the bookkeeping. Several errors
-          survive it untouched: a transaction left out altogether, an amount posted to the
-          wrong account of the right type, a debit and a credit reversed, or two mistakes that
-          happen to cancel each other. When the columns do differ, a gap divisible by 9 often
-          points to transposed digits.
+        <p className="mt-3 reading-copy text-black">
+          Equal totals can still hide omitted transactions, reversed entries, or postings to the
+          wrong account. Review the underlying ledger before preparing financial statements.
         </p>
-      </section>
-
-      <section className="grid gap-8 border-t border-slate-200 pt-8 lg:grid-cols-2">
-        <div className="lg:pr-10">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Calculate a trial balance in a few steps
-          </h2>
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-base leading-7 text-black marker:text-black">
-            {trialBalanceSteps.map((step) => (
-              <li className="pl-2" key={step}>
-                {step}
-              </li>
-            ))}
-          </ol>
-        </div>
-
-        <div className="border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Why use this trial balance calculator?
-          </h2>
-          <ul className="mt-5 space-y-3 text-base leading-7 text-black">
-            {trialBalanceBenefits.map((benefit) => (
-              <li className="flex items-start gap-3" key={benefit}>
-                <Check aria-hidden="true" className="mt-1 h-4 w-4 shrink-0 text-slate-700" />
-                <span>{benefit}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 pt-8">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Common trial balance checks
-          </h2>
-          <ul className="mt-5 list-disc space-y-2 pl-5 text-base leading-7 text-black">
-            {commonChecks.map((check) => (
-              <li className="pl-1" key={check}>
-                {check}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 pt-8">
-        <div>
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Related Tools
-          </h2>
-        </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {relatedTools.map((tool) => (
-            <Link
-              className="group flex min-h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-base font-semibold leading-7 text-black transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
-              href={tool.href}
-              key={tool.href}
-            >
-              <span className="min-w-0 flex-1">{tool.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
-              />
-            </Link>
-          ))}
-        </div>
       </section>
 
       <RelatedGuideCard eyebrow="Trial balance guide" slug="errors-not-revealed-by-a-trial-balance" />
 
-      <section className="[&_details>p]:text-base [&_details>p]:leading-7 [&_details>p]:text-black [&_h2]:text-3xl [&_summary]:text-base [&_summary]:leading-7 [&_summary]:text-black sm:[&_h2]:text-4xl">
-        <FAQSection eyebrow="" faqs={trialBalanceFaqs} title="Trial Balance Calculator FAQs" />
-      </section>
+      <FAQSection eyebrow="" faqs={trialBalanceFaqs} title="Trial Balance Calculator FAQs" />
+
+      <RelatedToolLinks tools={relatedTools} />
     </ToolPageLayout>
   );
 }

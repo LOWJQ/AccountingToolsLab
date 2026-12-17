@@ -148,7 +148,7 @@ function PrimaryButton({
 }) {
   return (
     <Link
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-slate-950 px-5 text-sm font-semibold text-white shadow-sm shadow-slate-950/20 transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
+      className="action-primary inline-flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold"
       href={href}
     >
       {children}
@@ -165,7 +165,7 @@ function SecondaryButton({
 }) {
   return (
     <Link
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-slate-950 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+      className="inline-flex h-12 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
       href={href}
     >
       {children}
@@ -321,7 +321,7 @@ function HeroInvoicePreview() {
 function MiniPreview({ type }: { type: (typeof mainTools)[number]["preview"] }) {
   if (type === "invoice") {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-3 text-[0.68rem]">
+      <div className="rounded-md bg-surface-subtle p-3 text-[0.68rem]">
         <div className="flex justify-between border-b border-slate-100 pb-2">
           <span className="font-semibold text-slate-500">Inv. no.</span>
           <span className="font-medium text-slate-950">INV-0042</span>
@@ -332,7 +332,7 @@ function MiniPreview({ type }: { type: (typeof mainTools)[number]["preview"] }) 
         </div>
         <div className="flex justify-between pt-2">
           <span className="font-semibold text-slate-500">Status</span>
-          <span className="rounded bg-teal-50 px-2 py-0.5 font-semibold text-teal-700">Paid</span>
+          <span className="rounded bg-teal-50 px-2 py-0.5 font-semibold text-positive">Paid</span>
         </div>
       </div>
     );
@@ -340,7 +340,7 @@ function MiniPreview({ type }: { type: (typeof mainTools)[number]["preview"] }) 
 
   if (type === "sst") {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-3 text-[0.68rem]">
+      <div className="rounded-md bg-surface-subtle p-3 text-[0.68rem]">
         {[
           ["Amount (RM)", "1,000.00"],
           ["SST (8%)", "80.00"],
@@ -357,7 +357,7 @@ function MiniPreview({ type }: { type: (typeof mainTools)[number]["preview"] }) 
 
   if (type === "trial-balance") {
     return (
-      <div className="rounded-lg border border-slate-200 bg-white p-3 text-[0.68rem]">
+      <div className="rounded-md bg-surface-subtle p-3 text-[0.68rem]">
         {[
           ["Total Debit", "RM 15,000.00", "text-slate-950"],
           ["Total Credit", "RM 15,000.00", "text-slate-950"],
@@ -373,7 +373,7 @@ function MiniPreview({ type }: { type: (typeof mainTools)[number]["preview"] }) 
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-3 text-[0.68rem]">
+    <div className="rounded-md bg-surface-subtle p-3 text-[0.68rem]">
       {[
         ["Cash In", "RM 18,230.00", "text-slate-950"],
         ["Cash Out", "RM 12,450.00", "text-slate-950"],
@@ -392,7 +392,7 @@ function ToolCard({ tool }: { tool: (typeof mainTools)[number] }) {
   return (
     <Link
       aria-label={`Open ${tool.title}`}
-      className="group flex h-full flex-col rounded-lg border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/60 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg hover:shadow-slate-200/80 focus:outline-none focus:ring-4 focus:ring-slate-100"
+      className="group flex h-full flex-col rounded-lg border border-slate-200 bg-surface p-4 transition-colors hover:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
       href={tool.href}
     >
       <MiniPreview type={tool.preview} />
@@ -412,7 +412,7 @@ function GuideCard({ guide }: { guide: (typeof guideCards)[number] }) {
   return (
     <Link
       aria-label={`Read ${guide.title}`}
-      className="group flex h-full rounded-lg border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-slate-50 hover:shadow-lg hover:shadow-slate-200/80 focus:outline-none focus:ring-4 focus:ring-slate-100"
+      className="group flex h-full rounded-lg border border-slate-200 bg-surface p-5 transition-colors hover:border-slate-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
       href={guide.href}
     >
       <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -433,7 +433,7 @@ export default function HomePage() {
       <section className="border-b border-slate-200">
         <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(32rem,1fr)] lg:items-center lg:px-8 lg:py-20">
           <div>
-            <h1 className="font-display text-4xl font-bold leading-tight text-slate-950 sm:text-5xl lg:text-[3.4rem]">
+            <h1 className="font-display text-balance text-4xl font-bold leading-tight text-slate-950 sm:text-5xl lg:text-[3.4rem]">
               Simple Accounting Tools for Everyday Business Work
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-7 text-slate-700 sm:text-lg sm:leading-8">
@@ -558,7 +558,7 @@ export default function HomePage() {
       </section>
 
       <section className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
-        <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/70 sm:p-8">
+        <div className="rounded-lg border border-slate-200 bg-surface-subtle p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div>
               <h2 className="font-display text-3xl font-bold text-slate-950">

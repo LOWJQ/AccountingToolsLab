@@ -4,20 +4,14 @@ import { ChevronDown, FileUp } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { inferMapping, mappingError, normalizeImport, tableFromDocument } from "@/lib/reconciliation/csv";
 import { MAX_HEADER_ROWS, type ColumnMapping, type CsvDocument, type Source } from "@/lib/reconciliation/types";
-import { toolButtonClass } from "@/components/tools/ToolWorkspace";
-import { SelectMenu } from "@/components/ui/SelectMenu";
+import { ToolSelectField, toolButtonClass } from "@/components/tools/ToolWorkspace";
 import { hasShortYear } from "@/lib/reconciliation/dates";
 
 export type ImportState = { name: string; document: CsvDocument | null; headerRow: number; mapping: ColumnMapping | null; error: string; loading: boolean; workbook?: { bytes: ArrayBuffer; sheets: string[]; selected: string } };
 export const emptyImport = (): ImportState => ({ name: "", document: null, headerRow: 0, mapping: null, error: "", loading: false });
 
 export function MappingSelect({ id, label, value, options, onChange }: { id: string; label: string; value: string; options: Array<{ value: string; label: string }>; onChange: (value: string) => void }) {
-  return (
-    <div className="grid min-w-0 gap-2 [&_button]:min-h-11 [&_button]:text-base">
-      <label className="text-sm font-medium text-slate-900" htmlFor={id}>{label}</label>
-      <SelectMenu ariaLabel={label} id={id} onChange={onChange} options={options} value={value} />
-    </div>
-  );
+  return <ToolSelectField id={id} label={label} onChange={onChange} options={options} value={value} />;
 }
 
 export function ImportFilePanel({ source, state, currency, onFile, onSheet, onChange }: {

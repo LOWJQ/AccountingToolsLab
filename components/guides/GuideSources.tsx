@@ -26,7 +26,7 @@ export function GuideSources({ checkedOn, sources }: GuideSourcesProps) {
   return (
     <section className="mt-12">
       <header className="scroll-mt-28" id="sources">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+        <h2 className="section-title text-slate-950">
           Sources
         </h2>
       </header>

@@ -108,7 +108,7 @@ export default function TermsPage() {
               </ol>
             </nav>
 
-            <h1 className="text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="article-title text-slate-950">
               Terms for using Accounting Tools Lab
             </h1>
             <p className="mt-5 text-base leading-7 text-black">

@@ -82,7 +82,7 @@ export default function ContactPage() {
               </ol>
             </nav>
 
-            <h1 className="max-w-4xl text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="max-w-4xl article-title text-slate-950">
               Get in touch about Accounting Tools Lab
             </h1>
             <p className="mt-5 text-base leading-7 text-black">

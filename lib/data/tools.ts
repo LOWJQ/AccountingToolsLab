@@ -16,7 +16,7 @@ export const tools: Tool[] = [
     href: "/tools/invoice-generator",
     status: "mvp",
     category: "generator",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "receipt-generator",
@@ -28,7 +28,7 @@ export const tools: Tool[] = [
     href: "/tools/receipt-generator",
     status: "mvp",
     category: "generator",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "sst-calculator-malaysia",
@@ -39,7 +39,7 @@ export const tools: Tool[] = [
     href: "/tools/sst-calculator-malaysia",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-13"
+    lastModified: "2026-12-17"
   },
   {
     slug: "bank-reconciliation",
@@ -50,7 +50,7 @@ export const tools: Tool[] = [
     href: "/tools/bank-reconciliation",
     status: "mvp",
     category: "checker",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "e-invoice-checker-malaysia",
@@ -62,7 +62,7 @@ export const tools: Tool[] = [
     href: "/tools/e-invoice-checker-malaysia",
     status: "mvp",
     category: "checker",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "e-invoice-code-lookup-malaysia",
@@ -74,7 +74,7 @@ export const tools: Tool[] = [
     href: "/tools/e-invoice-code-lookup-malaysia",
     status: "mvp",
     category: "checker",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "cash-flow-calculator",
@@ -85,7 +85,7 @@ export const tools: Tool[] = [
     href: "/tools/cash-flow-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "break-even-calculator",
@@ -96,7 +96,7 @@ export const tools: Tool[] = [
     href: "/tools/break-even-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "financial-ratio-calculator",
@@ -106,7 +106,7 @@ export const tools: Tool[] = [
     href: "/tools/financial-ratio-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "depreciation-calculator",
@@ -117,7 +117,7 @@ export const tools: Tool[] = [
     href: "/tools/depreciation-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "trial-balance-calculator",
@@ -128,7 +128,7 @@ export const tools: Tool[] = [
     href: "/tools/trial-balance-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "journal-entry-checker",
@@ -138,7 +138,7 @@ export const tools: Tool[] = [
     href: "/tools/journal-entry-checker",
     status: "mvp",
     category: "checker",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   },
   {
     slug: "debit-credit-checker",
@@ -149,7 +149,7 @@ export const tools: Tool[] = [
     href: "/tools/debit-credit-checker",
     status: "mvp",
     category: "checker",
-    lastModified: "2026-10-25"
+    lastModified: "2026-12-17"
   },
   {
     slug: "accounting-equation-calculator",
@@ -159,7 +159,7 @@ export const tools: Tool[] = [
     href: "/tools/accounting-equation-calculator",
     status: "mvp",
     category: "calculator",
-    lastModified: "2026-10-13"
+    lastModified: "2026-12-17"
   },
   {
     slug: "prepayment-schedule-generator",
@@ -169,7 +169,7 @@ export const tools: Tool[] = [
     href: "/tools/prepayment-schedule-generator",
     status: "mvp",
     category: "generator",
-    lastModified: "2026-10-27"
+    lastModified: "2026-12-17"
   }
 ];
 

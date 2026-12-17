@@ -241,7 +241,7 @@ const faqs = [
 function SectionHeading({ children, id }: { children: string; id: string }) {
   return (
     <header id={id} className="scroll-mt-28">
-      <h2 className="text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+      <h2 className="section-title text-slate-950">
         {children}
       </h2>
     </header>
@@ -286,12 +286,12 @@ export default function TinNumberMalaysiaGuidePage() {
         </nav>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-16">
-          <article className="min-w-0">
+          <article className="guide-article min-w-0">
             <header>
-              <h1 className="mt-4 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+              <h1 className="mt-4 article-title text-slate-950">
                 {pageTitle}
               </h1>
-              <p className="mt-5 text-base leading-7 text-slate-950 sm:text-lg">
+              <p className="reading-copy mt-5 text-slate-950 sm:text-lg sm:leading-7">
                 {pageDescription}
               </p>
               <GuideMeta slug="what-is-a-tin-number-malaysia" />

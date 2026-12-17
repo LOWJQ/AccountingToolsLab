@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { PrepaymentScheduleGenerator } from "@/components/calculators/PrepaymentScheduleGenerator";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
 import { SoftwareApplicationJsonLd } from "@/components/seo/SoftwareApplicationJsonLd";
 import { FAQSection } from "@/components/tools/FAQSection";
+import { RelatedToolLinks } from "@/components/tools/RelatedToolLinks";
 import { ToolPageLayout } from "@/components/tools/ToolPageLayout";
 import { toolLink } from "@/lib/data/tools";
 import { createMetadata } from "@/lib/seo/metadata";
@@ -65,21 +65,16 @@ export default function PrepaymentScheduleGeneratorPage() {
       </ol>
     </nav>
     <div>
-      <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Prepayment Schedule Generator</h1>
-      <p className="mt-3 text-base leading-7 text-black">Spread prepaid insurance, rent or subscriptions across months. Calculate expenses and remaining balances, then download your schedule.</p>
+      <h1 className="page-title text-slate-950">Prepayment Schedule Generator</h1>
+      <p className="mt-3 reading-copy text-black">Spread prepaid insurance, rent or subscriptions across months. Calculate expenses and remaining balances, then download your schedule.</p>
     </div>
     <PrepaymentScheduleGenerator />
     <section className="border-t border-slate-200 pt-8">
       <h2 className="text-2xl font-semibold tracking-tight text-slate-950">How do you calculate prepaid expenses?</h2>
-      <p className="mt-3 text-base leading-7 text-black">A prepayment records a cost paid before its benefit is used. For equal full months, monthly expense = prepaid amount ÷ coverage months. Each expense reduces the prepaid asset. For example, RM12,000 of insurance covering January to December gives RM1,000 of expense each month and a zero prepaid balance after December.</p>
-      <p className="mt-3 text-base leading-7 text-black">This prepaid expense calculator also handles partial months and offers daily allocation. Select the method that matches your accounting policy.</p>
-    </section>
-    <section className="border-t border-slate-200 pt-8">
-      <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Related Tools</h2>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">{relatedTools.map(tool => <Link className="group flex min-h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-base font-semibold leading-7 text-black transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100" href={tool.href} key={tool.href}>
-        <span className="min-w-0 flex-1">{tool.label}</span><ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900" />
-      </Link>)}</div>
+      <p className="mt-3 reading-copy text-black">For equal full months, divide the prepaid amount by the number of covered months. RM12,000 of prepaid insurance over 12 full months gives RM1,000 in expense each month. For partial months, compare monthly and daily allocation under <strong>Calculation options</strong> and use the method your accounting policy calls for.</p>
     </section>
     <FAQSection eyebrow="" faqs={faqs} title="Prepayment Schedule FAQs" />
+
+    <RelatedToolLinks tools={relatedTools} />
   </ToolPageLayout>;
 }

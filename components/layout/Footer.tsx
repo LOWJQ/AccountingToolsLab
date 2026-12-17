@@ -61,7 +61,7 @@ export function Footer() {
             <h2 className="sr-only" id="footer-brand">
               AccountingToolsLab
             </h2>
-            <p className="mt-5 text-sm leading-6 text-stone-600 sm:text-[0.95rem]">
+            <p className="mt-5 text-sm leading-6 text-stone-600 sm:text-base sm:leading-6">
               Free accounting tools and guides for small businesses, freelancers, students, and
               beginners.
             </p>

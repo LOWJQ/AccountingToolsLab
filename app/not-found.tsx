@@ -22,7 +22,7 @@ export default function NotFound() {
       <div className="mx-auto w-full max-w-[1240px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
         <div className="max-w-3xl">
           <p className="text-sm font-medium tracking-wide text-slate-500">Error 404</p>
-          <h1 className="mt-4 text-4xl font-semibold tracking-tight text-stone-950 sm:text-5xl">
+          <h1 className="mt-4 article-title text-stone-950">
             We could not find that page
           </h1>
           <p className="mt-5 text-base leading-7 text-stone-600">

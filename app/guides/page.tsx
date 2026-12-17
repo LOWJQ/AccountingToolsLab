@@ -50,10 +50,10 @@ export default function GuidesPage() {
           </nav>
 
           <section>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="page-title text-slate-950">
               Invoice and Accounting Guides
             </h1>
-            <p className="mt-4 text-base leading-7 text-slate-700">
+            <p className="reading-copy mt-4 text-slate-700">
               Learn how to create simple invoices, understand SST, check cash flow, estimate
               break-even points, and review beginner-friendly accounting concepts.
             </p>

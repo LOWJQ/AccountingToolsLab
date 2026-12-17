@@ -95,7 +95,7 @@ export function PrepaymentScheduleGenerator() {
         </div>
         {downloadError ? <p className="mt-3 text-sm text-slate-900" role="alert">{downloadError}</p> : null}
         <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
-          <table className="w-full text-sm tabular-nums">
+          <table className="w-full text-sm leading-6">
             <caption className="sr-only">Monthly expense and remaining prepaid balance in {currency}. {result.method === "monthly" ? "Monthly allocation with partial months prorated." : "Daily allocation."}</caption>
             <thead className="bg-slate-50 text-slate-600"><tr>
               <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>
@@ -104,10 +104,10 @@ export function PrepaymentScheduleGenerator() {
             </tr></thead>
             <tbody className="divide-y divide-slate-200 text-slate-950">{rows.map(row => <tr key={row.month}>
               <th scope="row" className="whitespace-nowrap px-4 py-3 text-left font-medium">{monthLabel(row.month)}</th>
-              <td className="whitespace-nowrap px-4 py-3 text-right">{money(row.expenseCents)}</td>
-              <td className="whitespace-nowrap px-4 py-3 text-right">{money(row.remainingCents)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(row.expenseCents)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(row.remainingCents)}</td>
             </tr>)}</tbody>
-            <tfoot className="border-t border-slate-200 bg-slate-50 font-semibold text-slate-950"><tr><th scope="row" className="px-4 py-3 text-left">{pageCount > 1 ? "Total (all months)" : "Total"}</th><td className="whitespace-nowrap px-4 py-3 text-right">{money(result.amountCents)}</td><td className="whitespace-nowrap px-4 py-3 text-right">{money(0)}</td></tr></tfoot>
+            <tfoot className="border-t border-slate-200 bg-slate-50 font-semibold text-slate-950"><tr><th scope="row" className="px-4 py-3 text-left">{pageCount > 1 ? "Total (all months)" : "Total"}</th><td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(result.amountCents)}</td><td className="whitespace-nowrap px-4 py-3 text-right tabular-nums">{money(0)}</td></tr></tfoot>
           </table>
         </div>
         {pageCount > 1 ? <nav aria-label="Schedule pages" className="mt-4 flex flex-wrap items-center justify-between gap-3">

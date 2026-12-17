@@ -64,7 +64,7 @@ export default function AboutPage() {
       <main className="bg-white">
         <section className="w-full bg-white">
           <Container className="gap-0 pt-12 pb-8 sm:pt-16 sm:pb-10 lg:pt-20 lg:pb-12">
-            <h1 className="mx-auto max-w-4xl text-center text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="mx-auto max-w-4xl text-center article-title text-slate-950">
               This is Accounting Tools Lab
             </h1>
             <p className="mx-auto mt-5 max-w-3xl text-center text-base leading-7 text-black">

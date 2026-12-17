@@ -302,7 +302,7 @@ export function EditableInvoiceActions({
 
   return (
     <>
-    <div className="sticky z-30 flex items-center justify-between gap-3 border-b border-slate-200 bg-white py-3 sm:hidden" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
+    <div className="sticky z-tool-sticky flex items-center justify-between gap-3 border-b border-slate-200 bg-white py-3 sm:hidden" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
       <details ref={mobileActionsRef} className="relative" onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeMobileActions();
       }} onKeyDown={(event) => {
@@ -314,15 +314,15 @@ export function EditableInvoiceActions({
         <summary aria-label={`More ${documentKind} actions`} className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 [&::-webkit-details-marker]:hidden">
           More <ChevronDown aria-hidden="true" className="h-4 w-4" />
         </summary>
-        <div className="absolute left-0 top-full z-40 mt-2 w-56 rounded-lg border border-slate-200 bg-white p-1 shadow-lg">
+        <div className="absolute left-0 top-full z-popover mt-2 w-56 rounded-lg border border-slate-200 bg-surface p-1 shadow-popover">
           <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onOpenSavedInvoices(); }} type="button"><FolderOpen aria-hidden="true" className="h-4 w-4" />My {documentKind}s{savedInvoiceCount > 0 ? <span className="ml-auto text-slate-500">{savedInvoiceCount}</span> : null}</button>
           <button aria-label="Preview PDF (opens in a new tab)" className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onPreviewInvoice(); }} type="button"><ExternalLink aria-hidden="true" className="h-4 w-4" />Preview PDF</button>
           <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onClearEverything(); }} type="button"><RotateCcw aria-hidden="true" className="h-4 w-4" />Reset {documentKind}</button>
         </div>
       </details>
-      <button aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 text-sm font-semibold text-white hover:bg-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 disabled:cursor-wait disabled:opacity-70" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onDownloadInvoice(); }} type="button"><Download aria-hidden="true" className="h-4 w-4" />{isGeneratingPdf ? "Preparing PDF…" : "Download PDF"}</button>
+      <button aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"} className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onDownloadInvoice(); }} type="button"><Download aria-hidden="true" className="h-4 w-4" />{isGeneratingPdf ? "Preparing PDF…" : "Download PDF"}</button>
     </div>
-    <div className="sticky z-30 hidden min-w-0 items-center justify-between gap-2 rounded-t-lg border-b border-slate-200 bg-white p-3 transition-[top] duration-300 ease-out sm:flex sm:gap-4 sm:px-4" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
+    <div className="sticky z-tool-sticky hidden min-w-0 items-center justify-between gap-2 rounded-t-lg border-b border-slate-200 bg-white p-3 transition-[top] duration-sticky-ui ease-out motion-reduce:transition-none sm:flex sm:gap-4 sm:px-4" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <button
           className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
@@ -351,7 +351,7 @@ export function EditableInvoiceActions({
           <ExternalLink aria-hidden="true" className="h-4 w-4" /><span className="hidden sm:inline">Preview</span>
         </button>
       <button
-        className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-slate-800 px-4 text-sm font-semibold text-white transition hover:bg-slate-950 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-wait disabled:opacity-70"
+        className="action-primary inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70"
         disabled={isGeneratingPdf}
         aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"}
         onClick={onDownloadInvoice}
@@ -711,11 +711,11 @@ const EditableInvoiceLineItemRow = memo(function EditableInvoiceLineItemRow({
           value={item.quantity}
         />
       </div>
-      <div className="min-w-0 pt-2 font-semibold tabular-nums text-slate-950 sm:text-right">
+      <div className="min-w-0 pt-2 font-semibold tabular-nums text-slate-950 sm:flex sm:min-h-10 sm:items-center sm:justify-end sm:pt-0 sm:text-right sm:text-sm sm:leading-5">
         <span className="mr-2 text-xs font-semibold uppercase tracking-wide text-slate-600 sm:hidden">
           Amount
         </span>
-        {formatCurrency(lineTotal)}
+        <span className="min-w-0 [overflow-wrap:anywhere]">{formatCurrency(lineTotal)}</span>
       </div>
       <button
         aria-label={`Remove line item ${index + 1}`}

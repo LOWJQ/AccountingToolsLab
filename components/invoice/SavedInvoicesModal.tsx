@@ -113,13 +113,13 @@ export function SavedInvoicesModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/35 px-4 py-6 backdrop-blur-sm"
+      className="editor-dialog-backdrop"
       onClick={onClose}
     >
       <div
         aria-labelledby="saved-invoices-title"
         aria-modal="true"
-        className="flex max-h-[85dvh] w-full min-w-0 max-w-2xl flex-col rounded-lg border border-slate-200 bg-white shadow-xl"
+        className="flex max-h-[85dvh] w-full min-w-0 max-w-2xl flex-col rounded-lg border border-slate-200 bg-surface shadow-xl"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => trapModalFocus(event, dialogRef.current)}
         ref={dialogRef}

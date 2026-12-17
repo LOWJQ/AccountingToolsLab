@@ -16,7 +16,7 @@ export function InvoiceModals({
   onCancelClearEverything,
   onConfirmClearEverything
 }: InvoiceModalsProps) {
-  const confirmClearEverythingButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelButtonRef = useRef<HTMLButtonElement>(null);
   const clearEverythingDialogRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
   const isAnyModalOpen = isClearEverythingModalOpen;
@@ -58,7 +58,7 @@ export function InvoiceModals({
       return;
     }
 
-    confirmClearEverythingButtonRef.current?.focus();
+    cancelButtonRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -77,19 +77,19 @@ export function InvoiceModals({
     <>
       {isClearEverythingModalOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/35 px-4 py-6 backdrop-blur-sm"
+          className="editor-dialog-backdrop"
           onClick={onCancelClearEverything}
         >
           <div
             aria-labelledby="clear-invoice-draft-title"
             aria-modal="true"
-            className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-5 shadow-2xl sm:p-6"
+            className="max-h-full w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-stone-200 bg-surface p-5 shadow-2xl sm:p-6"
             onKeyDown={(event) => trapModalFocus(event, clearEverythingDialogRef.current)}
             onClick={(event) => event.stopPropagation()}
             ref={clearEverythingDialogRef}
             role="dialog"
           >
-            <p className="text-sm font-medium tracking-wide text-slate-500">Invoice</p>
+            <p className="text-sm font-medium capitalize tracking-wide text-slate-500">{documentKind}</p>
             <h2
               className="mt-2 text-xl font-semibold tracking-tight text-stone-950"
               id="clear-invoice-draft-title"
@@ -103,16 +103,16 @@ export function InvoiceModals({
             </p>
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-stone-300 px-5 text-sm font-semibold text-stone-800 transition hover:bg-stone-50"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-stone-300 px-5 text-sm font-semibold text-stone-800 transition-colors hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
                 onClick={onCancelClearEverything}
+                ref={cancelButtonRef}
                 type="button"
               >
                 Cancel
               </button>
               <button
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-red-700 px-5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-800"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-red-700 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-red-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
                 onClick={onConfirmClearEverything}
-                ref={confirmClearEverythingButtonRef}
                 type="button"
               >
                 Clear everything

@@ -54,7 +54,7 @@ type DropdownGroup<T extends string> = {
 };
 
 const inputClassName =
-  "h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100";
+  "h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-sm font-semibold text-slate-950 outline-none transition-colors placeholder:text-slate-500 focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none";
 
 const groupedCategories = [
   {
@@ -373,7 +373,7 @@ export function SstCalculatorMalaysia() {
           <span className="text-sm font-semibold text-slate-950" id="sst-amount-label">
             1. Enter amount
           </span>
-          <span className="flex h-11 min-w-0 overflow-hidden rounded-lg border border-stone-300 bg-white focus-within:border-slate-500 focus-within:ring-4 focus-within:ring-slate-100">
+          <span className="flex h-11 min-w-0 overflow-hidden rounded-lg border border-control-border bg-surface focus-within:border-focus focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-focus">
             <span className="flex h-full items-center border-r border-stone-200 bg-slate-50 px-3 text-sm font-medium text-slate-500" id="sst-amount-currency">
               {currency}
             </span>
@@ -420,7 +420,7 @@ export function SstCalculatorMalaysia() {
 
       <div
         aria-live="polite"
-        className={multipleItems ? "border-t border-slate-200 py-5 sm:p-5 md:p-6" : "min-w-0 border-t border-slate-200 py-5 sm:p-5 md:border-l md:border-t-0 md:p-8"}
+        className={multipleItems ? "tool-result-pane border-t border-slate-200 px-4 py-5 sm:p-5 md:p-6" : "tool-result-pane min-w-0 border-t border-slate-200 px-4 py-5 sm:p-5 md:rounded-bl-none md:rounded-tr-[var(--result-inset-radius)] md:border-l md:border-t-0 md:p-8"}
       >
         {!multipleItems ? <h3 className="mb-6 text-base font-semibold text-slate-950">Your result</h3> : null}
         {incompleteCount > 0 ? (
@@ -453,7 +453,7 @@ export function SstCalculatorMalaysia() {
                 <p className="text-sm font-medium text-slate-600">
                   {mode === "add" ? "Total including SST" : "Amount before SST"}
                 </p>
-                <p className="mt-2 break-words text-3xl font-semibold tabular-nums tracking-tight text-slate-950 sm:text-4xl">
+                <p className="mt-2 tool-result-value text-slate-950">
                   {formatCurrency(mode === "add" ? result.grandTotalIncludingSst : result.subtotalBeforeSst)}
                 </p>
                 <dl className="mt-6 divide-y divide-slate-200 border-t border-slate-200 text-sm">
@@ -811,7 +811,7 @@ function DropdownSelect<T extends string>({
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-labelledby={`${labelId} ${buttonId}`}
-        className="inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-stone-300 bg-white px-3 text-left text-sm font-semibold text-slate-950 transition hover:border-slate-400 focus:outline-none focus:ring-4 focus:ring-slate-100"
+        className="inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-control-border bg-surface px-3 text-left text-sm font-semibold text-slate-950 transition-colors hover:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
         id={buttonId}
         onClick={() => {
           setActiveIndex(selectedIndex);
@@ -832,7 +832,7 @@ function DropdownSelect<T extends string>({
 
       {isOpen ? (
         <div
-          className="absolute left-0 top-full z-40 mt-2 max-h-72 w-full min-w-full overflow-y-auto rounded-lg border border-stone-200 bg-white py-1.5 shadow-lg shadow-stone-200/60"
+          className="absolute left-0 top-full z-popover mt-2 max-h-72 w-full min-w-full overflow-y-auto rounded-lg border border-slate-200 bg-surface py-1.5 shadow-popover"
           id={listboxId}
           role="listbox"
         >

@@ -7,6 +7,7 @@ import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { calculateTrialBalance } from "@/lib/calculators/trial-balance";
 import type { TrialBalanceRow } from "@/lib/calculators/trial-balance";
 import { Check, Minus, Plus, TriangleAlert, X } from "lucide-react";
+import { compactToolInputClass } from "@/components/tools/ToolWorkspace";
 
 type EditableTrialBalanceRow = {
   id: string;
@@ -20,6 +21,7 @@ const initialRows: EditableTrialBalanceRow[] = [
 ];
 
 const invalidAmountMessage = "Please enter valid numeric debit and credit amounts.";
+const amountInputClass = `${compactToolInputClass} text-right font-medium tabular-nums`;
 
 type TrialBalanceRowField = keyof Omit<EditableTrialBalanceRow, "id">;
 
@@ -52,7 +54,7 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
           </span>
           <input
             aria-label={`Row ${index + 1} account name`}
-            className="h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+            className={compactToolInputClass}
             onChange={(event) => onUpdate(row.id, "accountName", event.target.value)}
             placeholder="Account name"
             value={row.accountName}
@@ -64,7 +66,8 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
           </span>
           <input
             aria-label={`Row ${index + 1} debit amount`}
-            className="h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-right text-sm font-medium text-slate-950 outline-none transition placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+            aria-invalid={parsedDebit === null || undefined}
+            className={amountInputClass}
             disabled={hasCredit}
             inputMode="decimal"
             min="0"
@@ -81,7 +84,8 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
           </span>
           <input
             aria-label={`Row ${index + 1} credit amount`}
-            className="h-11 w-full min-w-0 rounded-lg border border-stone-300 bg-white px-3 text-right text-sm font-medium text-slate-950 outline-none transition placeholder:text-slate-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400 focus:border-slate-500 focus:ring-4 focus:ring-slate-100"
+            aria-invalid={parsedCredit === null || undefined}
+            className={amountInputClass}
             disabled={hasDebit}
             inputMode="decimal"
             min="0"
@@ -261,11 +265,11 @@ export function TrialBalanceCalculator() {
         ) : null}
 
       </div>
-      <div className="min-w-0 border-t border-slate-200 py-5 sm:p-6 lg:border-l lg:border-t-0">
+      <div className="tool-result-pane min-w-0 border-t border-slate-200 px-4 py-5 sm:p-6 lg:rounded-bl-none lg:rounded-tr-[var(--result-inset-radius)] lg:border-l lg:border-t-0">
         <div className="lg:sticky lg:top-24" aria-live="polite" aria-atomic="true">
           <h3 className="text-base font-semibold text-slate-950">Your result</h3>
           <p className="mt-6 flex items-center gap-2 text-base font-semibold text-slate-950">
-            <StatusIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-600" />
+            <StatusIcon aria-hidden="true" className={`h-4 w-4 shrink-0 ${StatusIcon === Check ? "text-positive" : StatusIcon === TriangleAlert ? "text-warning" : "text-slate-600"}`} />
             {statusLabel}
           </p>
           <p className="mt-2 text-sm leading-6 text-slate-600">{statusMessage}</p>

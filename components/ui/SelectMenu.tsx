@@ -14,6 +14,7 @@ type SelectMenuProps<T extends string> = {
   id?: string;
   onChange: (value: T) => void;
   options: SelectMenuOption<T>[];
+  size?: "compact" | "regular";
   value: T;
 };
 
@@ -31,6 +32,7 @@ export function SelectMenu<T extends string>({
   id,
   onChange,
   options,
+  size = "compact",
   value
 }: SelectMenuProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
@@ -43,6 +45,7 @@ export function SelectMenu<T extends string>({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const reactId = useId();
+  const triggerId = id ?? `${reactId}-trigger`;
   const listboxId = `${reactId}-listbox`;
   const selectedOption = options[selectedIndex];
 
@@ -123,18 +126,29 @@ export function SelectMenu<T extends string>({
       event.preventDefault();
       setIsOpen(false);
       buttonRef.current?.focus();
+    } else if (event.key === "Tab" && event.shiftKey) {
+      event.preventDefault();
+      setIsOpen(false);
+      buttonRef.current?.focus();
     }
   }
 
   return (
-    <div className={`relative min-w-0 ${className ?? ""}`} ref={rootRef}>
+    <div
+      className={`relative min-w-0 ${className ?? ""}`}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setIsOpen(false);
+      }}
+      ref={rootRef}
+    >
       <button
         aria-controls={isOpen ? listboxId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
-        className="inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-slate-200 bg-white px-3 text-left text-sm text-slate-950 transition hover:border-slate-400 focus:outline-none focus:ring-4 focus:ring-slate-100 sm:h-10"
-        id={id}
+        className={`inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-control-border bg-surface px-3 text-left text-tool-text transition-colors enabled:hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:h-10"}`}
+        disabled={options.length === 0}
+        id={triggerId}
         onClick={() => {
           setActiveIndex(selectedIndex);
           setIsOpen((current) => !current);
@@ -146,13 +160,14 @@ export function SelectMenu<T extends string>({
         <span className="block min-w-0 flex-1 truncate">{selectedOption?.label ?? "Select"}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-500 transition ${isOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
       {isOpen ? (
         <div
-          className="absolute left-0 top-full z-40 mt-2 max-h-72 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1.5 shadow-lg shadow-slate-200/60"
+          aria-labelledby={triggerId}
+          className="absolute left-0 top-full z-popover mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-surface py-1.5 shadow-popover"
           id={listboxId}
           role="listbox"
         >
@@ -162,10 +177,10 @@ export function SelectMenu<T extends string>({
             return (
               <button
                 aria-selected={isSelected}
-                className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left text-sm transition sm:min-h-0 ${
+                className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:min-h-0"} ${
                   isSelected
-                    ? "bg-slate-50 font-semibold text-slate-900"
-                    : "font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-950"
+                    ? "bg-surface-subtle font-semibold text-slate-900"
+                    : "font-medium text-slate-700 hover:bg-surface-subtle hover:text-slate-950"
                 }`}
                 key={option.value}
                 onClick={() => selectAt(index)}
@@ -178,7 +193,7 @@ export function SelectMenu<T extends string>({
                 tabIndex={activeIndex === index ? 0 : -1}
                 type="button"
               >
-                <span className="min-w-0">{option.label}</span>
+                <span className="min-w-0 break-words">{option.label}</span>
                 {isSelected ? <Check aria-hidden="true" className="h-4 w-4 shrink-0" /> : null}
               </button>
             );

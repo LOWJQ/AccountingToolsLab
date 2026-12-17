@@ -3,11 +3,12 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
 import { SoftwareApplicationJsonLd } from "@/components/seo/SoftwareApplicationJsonLd";
 import { FAQSection } from "@/components/tools/FAQSection";
+import { RelatedToolLinks } from "@/components/tools/RelatedToolLinks";
 import { RelatedGuideCard } from "@/components/tools/RelatedGuideCard";
 import { ToolPageLayout } from "@/components/tools/ToolPageLayout";
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/seo/site";
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = createMetadata({
@@ -53,31 +54,6 @@ const codeFaqs = [
     answer:
       "Usually not. Accounting software can submit e-Invoices to MyInvois for you, but it generally still asks you to choose the classification code for each product or service, and to enter your MSIC code during setup. That is why the codes remain worth looking up even when your software handles submission."
   }
-];
-
-const benefits = [
-  {
-    description:
-      "Search by plain words instead of scrolling a long official table. Type what you sell and see the matching codes.",
-    title: "Search by keyword"
-  },
-  {
-    description:
-      "Enter a code you already have and see exactly what LHDN says it means, so you can confirm the right one was used.",
-    title: "Check a code in reverse"
-  },
-  {
-    description:
-      "Both lists come straight from LHDN's published code files, with the exact official wording rather than a paraphrase.",
-    title: "Official wording"
-  }
-];
-
-const steps = [
-  "Choose whether you need a line item code or a business activity code.",
-  "Type a keyword such as restaurant, or type the code itself.",
-  "Read the official description to confirm it matches what you mean.",
-  "Copy the code into your invoice or accounting software."
 ];
 
 const codeChecks = [
@@ -157,10 +133,10 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
       </nav>
 
       <div className="max-w-6xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="page-title text-slate-950">
           MSIC and Classification Code Lookup
         </h1>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           Search LHDN e-Invoice codes by keyword or number. Find the MSIC code for your business
           activity and the classification code for each invoice line item.
         </p>
@@ -168,34 +144,23 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
 
       <EInvoiceCodeLookup />
 
-      {/* Sits below the tool: someone arriving from a search for a calculator
-          wants the calculator, not an essay. The wording is kept self-contained
-          so it still reads correctly when an answer engine lifts it away from
-          the surrounding page. */}
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Which e-Invoice codes do you need?
         </h2>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           A Malaysian e-Invoice uses two different code sets. The MSIC code is five digits and
           describes what your business does, so you use your own code rather than your
           customer&apos;s. The classification code is three digits and describes what is being
           sold; it is required on every line item, and LHDN publishes 45 of them.
         </p>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           Where nothing matches what you are selling, LHDN provides 022 (Others) as the
           fallback, but reach for it only when no specific code applies, since some categories
-          exist to support tax relief claims by the buyer. The lists here are taken from the
-          files LHDN publishes rather than retyped by hand.
+          exist to support tax relief claims by the buyer. Search by keyword or code, then check the
+          official description before copying a result.
         </p>
       </section>
-
-      <p className="text-base leading-7 text-black">
-        An e-Invoice needs two different kinds of code. The five-digit MSIC code says what your
-        business does and is entered once as the supplier. The three-digit classification code says
-        what is being sold and is needed on every single line item. Both lists here come from
-        LHDN&apos;s published code files.
-      </p>
 
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
@@ -252,33 +217,6 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
 
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-          Why use this code lookup
-        </h2>
-        <div className="mt-5 grid gap-6 md:grid-cols-3 md:divide-x md:divide-slate-200">
-          {benefits.map((benefit) => (
-            <div className="md:px-8 md:first:pl-0 md:last:pr-0" key={benefit.title}>
-              <h3 className="text-base font-semibold text-slate-950">{benefit.title}</h3>
-              <p className="mt-2 text-base leading-7 text-black">{benefit.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-          How to use this code lookup
-        </h2>
-        <ol className="mt-5 list-decimal space-y-3 pl-5 text-base leading-7 text-black marker:text-black">
-          {steps.map((step) => (
-            <li className="pl-2" key={step}>
-              {step}
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Before you use a code
         </h2>
         <ul className="mt-5 space-y-3 border-l-2 border-slate-300 pl-6 text-base leading-7 text-black">
@@ -295,7 +233,7 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Official LHDN code lists
         </h2>
-        <p className="mt-3 max-w-5xl text-base leading-7 text-black">
+        <p className="mt-3 max-w-5xl reading-copy text-black">
           These codes were taken from LHDN&apos;s published code files on 18 August 2026. LHDN is
           the authority, so check the source before relying on a code for a submission.
         </p>
@@ -325,34 +263,15 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
         </div>
       </section>
 
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Related Tools</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {relatedTools.map((tool) => (
-            <Link
-              className="group flex min-h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-base font-semibold leading-7 text-black transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
-              href={tool.href}
-              key={tool.href}
-            >
-              <span className="min-w-0 flex-1">{tool.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <RelatedGuideCard
         eyebrow="e-Invoice Guide"
         showTopBorder={false}
         slug="what-is-a-tin-number-malaysia"
       />
 
-      <section className="[&_details>p]:text-base [&_details>p]:leading-7 [&_details>p]:text-black [&_h2]:text-3xl [&_summary]:text-base [&_summary]:leading-7 [&_summary]:text-black sm:[&_h2]:text-4xl">
-        <FAQSection eyebrow="" faqs={codeFaqs} title="MSIC and Classification Code FAQs" />
-      </section>
+      <FAQSection eyebrow="" faqs={codeFaqs} title="MSIC and Classification Code FAQs" />
+
+      <RelatedToolLinks tools={relatedTools} />
     </ToolPageLayout>
   );
 }

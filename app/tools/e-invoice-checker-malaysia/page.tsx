@@ -3,6 +3,7 @@ import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
 import { SoftwareApplicationJsonLd } from "@/components/seo/SoftwareApplicationJsonLd";
 import { FAQSection } from "@/components/tools/FAQSection";
+import { RelatedToolLinks } from "@/components/tools/RelatedToolLinks";
 import { RelatedGuideCard } from "@/components/tools/RelatedGuideCard";
 import { ToolPageLayout } from "@/components/tools/ToolPageLayout";
 import {
@@ -15,7 +16,7 @@ import {
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/seo/site";
 import { formatLongDate } from "@/lib/utils/format-date";
-import { ArrowRight, Check, ExternalLink } from "lucide-react";
+import { Check, ExternalLink } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = createMetadata({
@@ -66,31 +67,6 @@ const einvoiceFaqs = [
     answer:
       "No. This tool runs in your browser. It uses the turnover, business history and ownership answers you supply to indicate a timetable or exemption. Uncertain or changed circumstances are flagged for confirmation; it cannot verify your registration or compliance status."
   }
-];
-
-const benefits = [
-  {
-    description:
-      "Check the below-RM3-million ceiling together with business history and ownership exceptions.",
-    title: "Check scope and exceptions"
-  },
-  {
-    description:
-      "See the original rollout or new-business timetable where your answers establish a start date.",
-    title: "Find your indicated start date"
-  },
-  {
-    description:
-      "See the published relaxation end and the conditions that still require consolidated submissions.",
-    title: "Understand conditional relief"
-  }
-];
-
-const steps = [
-  "Choose your business history and enter the relevant annual revenue in Malaysian ringgit.",
-  "Below RM3 million, check whether an ownership or group exception applies.",
-  "Review the indicated start date, potential exemption or request for confirmation.",
-  "Review the notes, then confirm your position with LHDN before acting."
 ];
 
 const readinessChecks = [
@@ -197,32 +173,28 @@ export default function EInvoiceCheckerMalaysiaPage() {
       </nav>
 
       <div className="max-w-6xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <h1 className="page-title text-slate-950">
           e-Invoice Checker Malaysia
         </h1>
-        <p className="mt-3 text-base leading-7 text-black">
-          Check whether your business must issue LHDN e-Invoices through MyInvois, which phase you
-          fall into, and the date it starts.
+        <p className="mt-3 reading-copy text-black">
+          Check when your business may need to issue LHDN e-Invoices. Confirm your result with
+          LHDN before relying on an exemption or start date.
         </p>
       </div>
 
       <EInvoiceRequirementChecker />
 
-      {/* Sits below the tool: someone arriving from a search for a calculator
-          wants the calculator, not an essay. The wording is kept self-contained
-          so it still reads correctly when an answer engine lifts it away from
-          the surrounding page. */}
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Do you need to issue e-Invoices in Malaysia?
         </h2>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           From 1 September 2026, annual turnover below RM3 million may qualify for the
           small-business exemption. Exactly RM3 million does not qualify under that ceiling.
           Ownership and group exceptions must also be checked; a turnover figure alone cannot
           establish exemption.
         </p>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           The original rollout uses FY2022 audited turnover or YA2022 tax-return revenue.
           Businesses starting during 2023–2025 generally use 1 July 2026 where their relevant
           revenue reaches RM3 million. For operations starting from 2026, the expected first-year
@@ -230,45 +202,19 @@ export default function EInvoiceCheckerMalaysiaPage() {
         </p>
       </section>
 
-      <p className="text-base leading-7 text-black">
-        LHDN phases businesses into the e-Invoice mandate by annual turnover, starting with the
-        largest. The current turnover exemption is below {formatMyr(EINVOICE_EXEMPTION_THRESHOLD)},
-        subject to eligibility. This page was checked on {formatLongDate(EINVOICE_LAST_REVIEWED)}
-        against General Guideline v4.8 and Specific Guideline v4.9.
-      </p>
-
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-          Why use this e-Invoice checker
-        </h2>
-        <div className="mt-5 grid gap-6 md:grid-cols-3 md:divide-x md:divide-slate-200">
-          {benefits.map((benefit) => (
-            <div className="md:px-8 md:first:pl-0 md:last:pr-0" key={benefit.title}>
-              <h3 className="text-base font-semibold text-slate-950">{benefit.title}</h3>
-              <p className="mt-2 text-base leading-7 text-black">{benefit.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-          How to use this e-Invoice checker
-        </h2>
-        <ol className="mt-5 list-decimal space-y-3 pl-5 text-base leading-7 text-black marker:text-black">
-          {steps.map((step) => (
-            <li className="pl-2" key={step}>
-              {step}
-            </li>
-          ))}
-        </ol>
-      </section>
-
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Malaysia e-Invoice implementation phases
         </h2>
-        <p className="mt-3 max-w-5xl text-base leading-7 text-black">
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Reviewed on {formatLongDate(EINVOICE_LAST_REVIEWED)} against General Guideline v4.8
+          and Specific Guideline v4.9. LHDN has since published{" "}
+          <a className="underline underline-offset-4" href="https://www.hasil.gov.my/en/e-invois/rujukan-pelaksanaan-e-invois/garis-panduan/">
+            Specific Guideline v4.10
+          </a>
+          . Check the current guidance before acting on a result.
+        </p>
+        <p className="mt-3 max-w-5xl reading-copy text-black">
           These are the original rollout dates with the current turnover scope. Phase 4 relaxation
           now runs to 31 December 2027 for the published January/July 2026 groups. Relief depends
           on meeting the consolidated submission conditions. Check the{" "}
@@ -358,7 +304,7 @@ export default function EInvoiceCheckerMalaysiaPage() {
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Official LHDN e-Invoice resources
         </h2>
-        <p className="mt-3 max-w-5xl text-base leading-7 text-black">
+        <p className="mt-3 max-w-5xl reading-copy text-black">
           LHDN is the authority on who must issue e-Invoices and from when. Check these before
           acting on anything you read here.
         </p>
@@ -388,34 +334,15 @@ export default function EInvoiceCheckerMalaysiaPage() {
         </div>
       </section>
 
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Related Tools</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {relatedTools.map((tool) => (
-            <Link
-              className="group flex min-h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-base font-semibold leading-7 text-black transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
-              href={tool.href}
-              key={tool.href}
-            >
-              <span className="min-w-0 flex-1">{tool.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <RelatedGuideCard
         eyebrow="e-Invoice Guide"
         showTopBorder={false}
         slug="what-is-a-tin-number-malaysia"
       />
 
-      <section className="[&_details>p]:text-base [&_details>p]:leading-7 [&_details>p]:text-black [&_h2]:text-3xl [&_summary]:text-base [&_summary]:leading-7 [&_summary]:text-black sm:[&_h2]:text-4xl">
-        <FAQSection eyebrow="" faqs={einvoiceFaqs} title="Malaysia e-Invoice FAQs" />
-      </section>
+      <FAQSection eyebrow="" faqs={einvoiceFaqs} title="Malaysia e-Invoice FAQs" />
+
+      <RelatedToolLinks tools={relatedTools} />
     </ToolPageLayout>
   );
 }

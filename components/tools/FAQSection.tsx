@@ -1,3 +1,5 @@
+import { ChevronDown } from "lucide-react";
+
 type FAQItem = {
   question: string;
   answer: string;
@@ -19,37 +21,22 @@ export function FAQSection({
   title = "Frequently Asked Questions"
 }: FAQSectionProps) {
   return (
-    <section className={`${showTopBorder ? "border-t border-stone-200 " : ""}pt-8`} id={id}>
+    <section className={`${showTopBorder ? "border-t border-stone-200 " : ""}pt-6`} id={id}>
       {eyebrow ? <p className="text-sm font-medium tracking-wide text-slate-500">{eyebrow}</p> : null}
-      <h2 className={`${eyebrow ? "mt-3" : ""} text-2xl font-semibold tracking-tight text-stone-950 sm:text-3xl`}>
+      <h2 className={`${eyebrow ? "mt-3 " : ""}text-2xl font-semibold tracking-tight text-stone-950`}>
         {title}
       </h2>
-      <div className="mt-6 divide-y divide-stone-200">
+      <div className="mt-3 divide-y divide-stone-200">
         {faqs.map((faq) => (
-          <details className="group py-5 first:pt-0 last:pb-0" key={faq.question}>
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-semibold text-stone-950">
+          <details className="group py-1" key={faq.question}>
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded py-2 text-base font-medium text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
               <span>{faq.question}</span>
-              <span
+              <ChevronDown
                 aria-hidden="true"
-                className="flex h-7 w-7 shrink-0 items-center justify-center text-stone-500 transition group-open:rotate-180"
-              >
-                <svg
-                  className="h-3.5 w-3.5"
-                  fill="none"
-                  viewBox="0 0 16 16"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M3.5 6L8 10.5L12.5 6"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth="2.25"
-                  />
-                </svg>
-              </span>
+                className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+              />
             </summary>
-            <p className="mt-3 text-sm leading-6 text-stone-950">{faq.answer}</p>
+            <p className="reading-copy pb-3 pt-1 text-stone-700">{faq.answer}</p>
           </details>
         ))}
       </div>

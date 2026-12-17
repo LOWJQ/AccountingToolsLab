@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { ReconciliationWorkspace } from "@/components/reconciliation/ReconciliationWorkspace";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { SoftwareApplicationJsonLd } from "@/components/seo/SoftwareApplicationJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
 import { FAQSection } from "@/components/tools/FAQSection";
+import { RelatedToolLinks } from "@/components/tools/RelatedToolLinks";
 import { ToolPageLayout } from "@/components/tools/ToolPageLayout";
 import { createMetadata } from "@/lib/seo/metadata";
 import { siteConfig } from "@/lib/seo/site";
@@ -33,36 +33,34 @@ export default function BankReconciliationPage() {
     <SoftwareApplicationJsonLd name="Bank Reconciliation Matcher" description={metadata.description as string} url={pageUrl} />
     <FAQJsonLd faqs={faqs} />
     <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><ol className="flex flex-wrap items-center gap-2"><li><Link className="hover:text-slate-900" href="/">Home</Link></li><li aria-hidden="true">&gt;</li><li><Link className="hover:text-slate-900" href="/tools">Tools</Link></li><li aria-hidden="true">&gt;</li><li className="font-medium text-slate-700">Bank Reconciliation Matcher</li></ol></nav>
-    <ReconciliationWorkspace intro={<div><h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">Bank Reconciliation Matcher</h1><p className="mt-3 text-base leading-7 text-black">Compare bank statement and cashbook Excel or CSV files. Find matching transactions, review differences, and download your working paper. Free, with no sign-up.</p></div>}>
-      <section className="grid gap-8 border-t border-slate-200 pt-8 lg:grid-cols-2">
-        <div className="lg:pr-10">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            How this bank reconciliation tool works
-          </h2>
-          <ol className="mt-5 list-decimal space-y-3 pl-5 text-base leading-7 text-black marker:text-black">
-            <li className="pl-2">
-              Choose the bank statement and the cashbook or ledger file for the same bank account
-              and period.
-            </li>
-            <li className="pl-2">
-              Check the column preview to confirm dates, amounts and money direction. Include
-              references and descriptions where available.
-            </li>
-            <li className="pl-2">
-              Review the results. Accept or reject suggested matches and investigate unmatched
-              items, possible duplicates and amount typos.
-            </li>
-            <li className="pl-2">
-              Download your Excel or CSV report with source rows and review decisions. Complete the
-              balance checks in your normal reconciliation process.
-            </li>
-          </ol>
-        </div>
+    <ReconciliationWorkspace intro={<div>
+      <h1 className="page-title text-slate-950">Bank Reconciliation Matcher</h1>
+      <p className="mt-3 reading-copy text-black">
+        Compare a bank statement and cashbook in Excel or CSV. Review matches and download a
+        working paper.
+      </p>
+      <p className="mt-2 text-sm leading-6 text-slate-600">
+        Files are processed on this device. Download your report before closing the tab.
+      </p>
+    </div>}>
 
-        <div className="border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
-          <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-            Understand unmatched transactions
-          </h2>
+      <section className="border-t border-slate-200 pt-6">
+        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          How to review your bank reconciliation
+        </h2>
+        <p className="mt-3 reading-copy text-black">
+          Compare files for the same bank account and period. In the preview, check dates,
+          amounts and money direction. Include references and descriptions when available,
+          then review suggested matches before exporting your Excel or CSV report.
+        </p>
+        <p className="mt-3 reading-copy text-black">
+          Confirm opening and closing balances and carry-forward items separately.
+          The matcher identifies differences for review and leaves ledger entries unchanged.
+        </p>
+        <details className="mt-2">
+          <summary className="min-h-11 w-fit cursor-pointer rounded py-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
+            How to investigate unmatched transactions
+          </summary>
           <ul className="mt-5 list-disc space-y-3 pl-5 text-base leading-7 text-black">
             <li className="pl-1">
               <strong>Timing differences.</strong> Cashbook items near the statement end may not
@@ -86,20 +84,19 @@ export default function BankReconciliationPage() {
               <strong>Combined payments.</strong> A single deposit or payment may cover several
               cashbook entries. Compare the components and their total before accepting.
             </li>
-          </ul>
-        </div>
+          </ul>        </details>
       </section>
 
       <section className="border-t border-slate-200 pt-8">
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           Keep client transaction data local
         </h2>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           Your files are read and compared on this device. Financial contents, file names and
           review decisions are not sent to an AccountingToolsLab upload service, an AI provider
           or analytics. The comparison stays in memory until you leave or clear the page.
         </p>
-        <p className="mt-3 text-base leading-7 text-black">
+        <p className="mt-3 reading-copy text-black">
           Reports contain the transaction details you imported, so store them privately. There
           is no automatic backup or browser history of reconciliations. See the{" "}
           <Link className="underline underline-offset-4" href="/privacy-policy">
@@ -109,42 +106,12 @@ export default function BankReconciliationPage() {
         </p>
       </section>
 
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
-          A transaction matcher for your reconciliation workflow
-        </h2>
-        <p className="mt-3 text-base leading-7 text-black">
-          The comparison helps you locate differences; it does not post journal entries or
-          certify account balances. Verify opening and closing balances and carry-forward
-          items separately.
-        </p>
-      </section>
+      <FAQSection eyebrow="" faqs={faqs} title="Bank Reconciliation Tool FAQs" />
 
-      <section className="border-t border-slate-200 pt-8">
-        <h2 className="text-2xl font-semibold tracking-tight text-slate-950">Related Tools</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          {[
-            { href: "/tools/cash-flow-calculator", label: "Cash Flow Calculator" },
-            { href: "/tools/journal-entry-checker", label: "Journal Entry Checker" }
-          ].map((tool) => (
-            <Link
-              className="group flex min-h-14 items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-3 text-base font-semibold leading-7 text-black transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
-              href={tool.href}
-              key={tool.href}
-            >
-              <span className="min-w-0 flex-1">{tool.label}</span>
-              <ArrowRight
-                aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
-              />
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="[&_details>p]:text-base [&_details>p]:leading-7 [&_details>p]:text-black [&_h2]:text-3xl [&_summary]:text-base [&_summary]:leading-7 [&_summary]:text-black sm:[&_h2]:text-4xl">
-        <FAQSection eyebrow="" faqs={faqs} title="Bank Reconciliation Tool FAQs" />
-      </section>
+      <RelatedToolLinks tools={[
+        { href: "/tools/cash-flow-calculator", label: "Cash Flow Calculator" },
+        { href: "/tools/journal-entry-checker", label: "Journal Entry Checker" }
+      ]} />
     </ReconciliationWorkspace>
   </ToolPageLayout>;
 }

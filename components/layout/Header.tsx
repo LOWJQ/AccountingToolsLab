@@ -199,7 +199,7 @@ function CurrencySelector() {
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label="Select currency"
-        className="inline-flex h-11 w-32 items-center justify-between gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 text-sm font-semibold text-stone-800 shadow-sm transition hover:border-stone-300 hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100 md:h-10"
+        className="inline-flex h-11 w-32 items-center justify-between gap-1.5 rounded-full border border-stone-200 bg-stone-50 px-3 text-sm font-semibold text-stone-800 transition-colors hover:border-stone-300 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none md:h-10"
         onClick={() => {
           if (isOpen) {
             closeSelector();
@@ -217,12 +217,12 @@ function CurrencySelector() {
         <span className="whitespace-nowrap">{selectedLabel}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 text-stone-500 transition ${isOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 text-stone-500 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-stone-200 bg-white shadow-lg shadow-stone-200/60 sm:left-auto sm:right-0">
+        <div className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-stone-200 bg-surface shadow-popover sm:left-auto sm:right-0">
           <div className="border-b border-stone-100 p-3">
             <label className="relative block" htmlFor={searchInputId}>
               <Search
@@ -235,7 +235,7 @@ function CurrencySelector() {
                 aria-expanded={isOpen}
                 aria-label="Search currencies"
                 autoComplete="off"
-                className="h-11 w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-3 text-base text-stone-800 outline-none transition placeholder:text-stone-400 focus:border-slate-300 focus:bg-white focus:ring-4 focus:ring-slate-100 md:h-10 sm:text-sm"
+                className="h-11 w-full rounded-md border border-control-border bg-surface py-2 pl-9 pr-3 text-base text-stone-800 outline-none transition-colors placeholder:text-slate-500 focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none md:h-10 sm:text-sm"
                 id={searchInputId}
                 onChange={(event) => {
                   setSearchQuery(event.target.value);
@@ -321,7 +321,7 @@ function MegaMenuPanel({
     <div className="absolute inset-x-0 top-full z-30 pt-1" ref={panelRef}>
       <div className="mx-auto max-w-[1400px] px-3 sm:px-5 lg:px-6">
         <div
-          className="overflow-hidden border border-stone-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.10)]"
+          className="overflow-hidden border border-stone-200 bg-white shadow-popover"
           ref={surfaceRef}
         >
           <div className="grid lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -595,7 +595,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       {desktopMenu ? (
         <button
           aria-label="Close navigation menu"
-          className="fixed inset-x-0 bottom-0 top-16 z-40 hidden cursor-default bg-black/25 backdrop-blur-sm md:block"
+          className="fixed inset-x-0 bottom-0 top-16 z-popover hidden cursor-default bg-slate-950/20 md:block"
           onClick={() => setDesktopMenu(null)}
           ref={desktopMenuOverlayRef}
           type="button"
@@ -603,7 +603,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       ) : null}
 
       <header
-        className="site-header sticky top-0 z-50 border-b border-stone-200 bg-white transition-[transform,opacity] duration-300 ease-out will-change-transform"
+        className="site-header sticky top-0 z-header border-b border-stone-200 bg-surface transition-[transform,opacity] duration-sticky-ui ease-out will-change-transform motion-reduce:transition-none"
         ref={headerRef}
         style={{
           opacity: "var(--header-visibility, 1)",
@@ -631,7 +631,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
             <button
               aria-expanded={desktopMenu === "tools"}
               aria-haspopup="dialog"
-              className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition focus:outline-none ${
+              className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
                 desktopMenu === "tools"
                   ? "bg-stone-100 text-stone-950"
                   : "hover:bg-stone-50 hover:text-stone-950"
@@ -645,14 +645,14 @@ export function Header({ menus }: { menus: NavigationMenus }) {
               <span>Tools</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 transition ${desktopMenu === "tools" ? "rotate-180" : ""}`}
+                className={`h-4 w-4 transition-transform motion-reduce:transition-none ${desktopMenu === "tools" ? "rotate-180" : ""}`}
               />
             </button>
 
             <button
               aria-expanded={desktopMenu === "guides"}
               aria-haspopup="dialog"
-              className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition focus:outline-none ${
+              className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
                 desktopMenu === "guides"
                   ? "bg-stone-100 text-stone-950"
                   : "hover:bg-stone-50 hover:text-stone-950"
@@ -666,12 +666,12 @@ export function Header({ menus }: { menus: NavigationMenus }) {
               <span>Guides</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 transition ${desktopMenu === "guides" ? "rotate-180" : ""}`}
+                className={`h-4 w-4 transition-transform motion-reduce:transition-none ${desktopMenu === "guides" ? "rotate-180" : ""}`}
               />
             </button>
 
             <Link
-              className="inline-flex h-10 items-center rounded-full px-4 transition hover:bg-stone-50 hover:text-stone-950 focus:outline-none"
+              className="inline-flex h-10 items-center rounded-full px-4 transition-colors hover:bg-stone-50 hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none"
               href="/about"
               onMouseEnter={() => setDesktopMenu(null)}
             >
@@ -713,7 +713,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       </div>
 
       {isMobileMenuOpen ? (
-        <nav aria-label="Mobile navigation" id={mobileMenuId} className="absolute inset-x-0 top-16 z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-stone-200 bg-white px-4 pb-4 shadow-lg shadow-stone-200/40 md:hidden">
+        <nav aria-label="Mobile navigation" id={mobileMenuId} className="absolute inset-x-0 top-16 z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-stone-200 bg-white px-4 pb-4 shadow-popover md:hidden">
           <div className="flex flex-col text-base text-stone-600">
             <div className="flex min-h-16 items-center justify-between gap-3 border-b border-stone-200 py-3">
               <span className="text-sm font-medium text-stone-600">Currency</span>
@@ -742,7 +742,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
                     </span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 text-stone-500 transition ${isExpanded ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 text-stone-500 transition-transform motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}
                     />
                   </button>
 

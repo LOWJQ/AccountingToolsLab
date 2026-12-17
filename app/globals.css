@@ -3,23 +3,94 @@
 @tailwind utilities;
 
 :root {
-  --font-sans: var(--font-inter);
+  color-scheme: light;
+  --color-surface: theme('colors.white');
+  --color-surface-subtle: #f7fafe;
+  --color-control-border: #7e8a9a;
+  --color-tool-text: theme('colors.slate.950');
+  --color-focus: theme('colors.slate.600');
+  --color-field-error: theme('colors.red.700');
+  --color-positive: theme('colors.teal.700');
+  --color-warning: theme('colors.amber.800');
+}
+
+@supports (color: oklch(0.63 0.027 255)) {
+  :root {
+    --color-surface-subtle: oklch(0.985 0.006 255);
+    --color-control-border: oklch(0.63 0.027 255);
+  }
 }
 
 body {
   margin: 0;
-  background: #ffffff;
-  color: #1c1917;
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", sans-serif;
+  background: var(--color-surface);
+  color: theme('colors.stone.900');
 }
 
 .font-display {
   font-family: var(--font-playfair), Georgia, serif;
 }
 
-@media (max-width: 639px) {
-  .tool-page h1 {
+@layer components {
+  .page-title {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl;
+  }
+
+  .article-title {
+    @apply text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl;
+    line-height: 1.15;
+  }
+
+  .section-title {
+    @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+
+  .page-title,
+  .article-title,
+  .section-title {
+    font-kerning: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  .reading-copy {
+    @apply text-base leading-7;
+  }
+
+  .reading-copy,
+  .guide-article > section > :where(p, ol, ul) {
+    max-inline-size: 70ch;
+  }
+
+  .reading-copy,
+  .guide-article > section > p {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
+  }
+
+  .tool-result-value {
+    @apply text-3xl font-semibold tabular-nums sm:text-4xl;
+    overflow-wrap: anywhere;
+  }
+
+  .tool-result-pane {
+    --result-inset-radius: calc(theme('borderRadius.lg') - 1px);
+    @apply bg-surface-subtle sm:rounded-b-[var(--result-inset-radius)];
+  }
+
+  .action-primary {
+    @apply bg-slate-800 text-white transition-colors hover:bg-slate-950
+      focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus
+      disabled:hover:bg-slate-800 motion-reduce:transition-none;
+  }
+
+  .editor-dialog-backdrop {
+    @apply fixed inset-0 z-modal flex items-center justify-center overscroll-contain bg-stone-950/35 px-4 py-6;
+  }
+}
+
+@media not all and (min-width: theme('screens.sm')) {
+  .tool-page .page-title {
     font-size: 1.625rem;
     line-height: 1.25;
   }
