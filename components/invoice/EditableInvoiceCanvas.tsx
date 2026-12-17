@@ -102,7 +102,7 @@ type EditableInvoiceCanvasProps = {
 };
 
 const editableBaseClass =
-  "w-full min-w-0 scroll-mt-44 rounded-lg border border-slate-200 bg-white text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-500 focus:ring-4 focus:ring-slate-100";
+  "w-full min-w-0 scroll-mt-44 rounded-lg border border-control-border bg-white text-slate-950 transition-colors placeholder:text-slate-500 hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none";
 const multilineInputClass = `${editableBaseClass} px-3 py-2 text-sm leading-6`;
 
 function errorClass(error: string) {
@@ -288,8 +288,11 @@ export function EditableInvoiceActions({
 > & { documentKind?: "invoice" | "receipt" }) {
   const mobileActionsRef = useRef<HTMLDetailsElement>(null);
 
-  function closeMobileActions() {
-    if (mobileActionsRef.current) mobileActionsRef.current.open = false;
+  function closeMobileActions(restoreFocus = false) {
+    const menu = mobileActionsRef.current;
+    if (!menu?.open) return;
+    menu.open = false;
+    if (restoreFocus) menu.querySelector("summary")?.focus({ preventScroll: true });
   }
 
   useEffect(() => {
@@ -302,30 +305,29 @@ export function EditableInvoiceActions({
 
   return (
     <>
-    <div className="sticky z-tool-sticky flex items-center justify-between gap-3 border-b border-slate-200 bg-white py-3 sm:hidden" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
-      <details ref={mobileActionsRef} className="relative" onBlur={(event) => {
+    <div className="sticky z-tool-sticky flex items-center justify-between gap-3 border-b border-slate-200 bg-white py-3 sm:hidden" style={{ top: "var(--site-header-visible-height, var(--site-header-height))" }}>
+      <details ref={mobileActionsRef} className="group relative" onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) closeMobileActions();
       }} onKeyDown={(event) => {
         if (event.key === "Escape") {
-          closeMobileActions();
-          mobileActionsRef.current?.querySelector("summary")?.focus();
+          closeMobileActions(true);
         }
       }}>
         <summary aria-label={`More ${documentKind} actions`} className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 [&::-webkit-details-marker]:hidden">
-          More <ChevronDown aria-hidden="true" className="h-4 w-4" />
+          More <ChevronDown aria-hidden="true" className="disclosure-chevron h-4 w-4 group-open:rotate-180" />
         </summary>
-        <div className="absolute left-0 top-full z-popover mt-2 w-56 rounded-lg border border-slate-200 bg-surface p-1 shadow-popover">
-          <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onOpenSavedInvoices(); }} type="button"><FolderOpen aria-hidden="true" className="h-4 w-4" />My {documentKind}s{savedInvoiceCount > 0 ? <span className="ml-auto text-slate-500">{savedInvoiceCount}</span> : null}</button>
+        <div className="popover-enter absolute start-0 top-full z-popover mt-2 w-56 rounded-lg border border-slate-200 bg-surface p-1 shadow-popover">
+          <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(true); onOpenSavedInvoices(); }} type="button"><FolderOpen aria-hidden="true" className="h-4 w-4" />My {documentKind}s{savedInvoiceCount > 0 ? <span className="ml-auto text-slate-500">{savedInvoiceCount}</span> : null}</button>
           <button aria-label="Preview PDF (opens in a new tab)" className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onPreviewInvoice(); }} type="button"><ExternalLink aria-hidden="true" className="h-4 w-4" />Preview PDF</button>
-          <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onClearEverything(); }} type="button"><RotateCcw aria-hidden="true" className="h-4 w-4" />Reset {documentKind}</button>
+          <button className="flex min-h-11 w-full items-center gap-3 rounded px-3 text-left text-sm text-slate-800 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500 disabled:opacity-50" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(true); onClearEverything(); }} type="button"><RotateCcw aria-hidden="true" className="h-4 w-4" />Reset {documentKind}</button>
         </div>
       </details>
-      <button aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"} className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onDownloadInvoice(); }} type="button"><Download aria-hidden="true" className="h-4 w-4" />{isGeneratingPdf ? "Preparing PDF…" : "Download PDF"}</button>
+      <button aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"} className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70" data-editor-download="" disabled={isGeneratingPdf} onClick={() => { closeMobileActions(); onDownloadInvoice(); }} type="button"><Download aria-hidden="true" className="h-4 w-4" />{isGeneratingPdf ? "Preparing PDF…" : "Download PDF"}</button>
     </div>
-    <div className="sticky z-tool-sticky hidden min-w-0 items-center justify-between gap-2 rounded-t-lg border-b border-slate-200 bg-white p-3 transition-[top] duration-sticky-ui ease-out motion-reduce:transition-none sm:flex sm:gap-4 sm:px-4" style={{ top: "var(--site-header-visible-height, 4rem)" }}>
+    <div className="sticky z-tool-sticky hidden min-w-0 items-center justify-between gap-2 rounded-t-lg border-b border-slate-200 bg-white p-3 sm:flex sm:gap-4 sm:px-4" style={{ top: "var(--site-header-visible-height, var(--site-header-height))" }}>
       <div className="flex shrink-0 items-center gap-1 sm:gap-2">
         <button
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+          className="inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
           onClick={onOpenSavedInvoices}
           disabled={isGeneratingPdf}
           aria-label={`My ${documentKind}s`}
@@ -340,7 +342,7 @@ export function EditableInvoiceActions({
             </span>
           ) : null}
         </button>
-        <button aria-label={`Reset ${documentKind}`} title={`Reset ${documentKind}`} className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:opacity-60" disabled={isGeneratingPdf} onClick={onClearEverything} type="button">
+        <button aria-label={`Reset ${documentKind}`} title={`Reset ${documentKind}`} className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:opacity-60" disabled={isGeneratingPdf} onClick={onClearEverything} type="button">
           <RotateCcw aria-hidden="true" className="h-4 w-4" />
           <span className="hidden sm:inline">Reset</span>
         </button>
@@ -354,6 +356,7 @@ export function EditableInvoiceActions({
         className="action-primary inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-70"
         disabled={isGeneratingPdf}
         aria-label={isGeneratingPdf ? "Preparing PDF" : "Download PDF"}
+        data-editor-download=""
         onClick={onDownloadInvoice}
         type="button"
       >
@@ -414,8 +417,8 @@ export function EditableInvoiceLogo({
   return (
     <div className="grid justify-items-start gap-2 sm:justify-items-end">
       <button
-        aria-label={businessLogoDataUrl ? "Replace business logo" : "Upload logo"}
-        className={`group flex w-40 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus:border-slate-500 focus:outline-none focus:ring-4 focus:ring-slate-100 ${businessLogoDataUrl ? "min-h-20" : "min-h-11"}`}
+        aria-label={businessLogoDataUrl ? "Replace business logo" : undefined}
+        className={`group flex w-40 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-sm font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 focus:border-slate-500 focus:outline-none focus:ring-4 focus:ring-slate-100 ${businessLogoDataUrl ? "min-h-20" : "min-h-11"}`}
         disabled={isProcessing}
         onClick={openLogoPicker}
         type="button"
@@ -438,7 +441,7 @@ export function EditableInvoiceLogo({
       </button>
       <input
         accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-        className="sr-only"
+        hidden
         disabled={isProcessing}
         onChange={(event) => handleLogoChange(event.target.files?.[0])}
         ref={logoInputRef}
@@ -656,15 +659,15 @@ const EditableInvoiceLineItemRow = memo(function EditableInvoiceLineItemRow({
   unitPriceError: string;
 }) {
   return (
-    <div className="group grid min-w-0 grid-cols-2 gap-3 bg-white py-3 text-sm sm:grid-cols-[3rem_minmax(0,1.6fr)_7rem_5rem_7rem_2rem] sm:items-start sm:gap-3 sm:px-4">
-      <div className="col-span-2 pt-2 tabular-nums text-slate-600 sm:col-span-1">
+    <div className="invoice-item-row grid min-w-0 grid-cols-2 items-start gap-3 py-3 text-sm">
+      <div className="invoice-item-number invoice-item-wide col-span-2 gap-2 pt-2 tabular-nums text-slate-600">
         <span className="mr-2 text-xs font-semibold uppercase tracking-wide sm:hidden">
           No
         </span>
         {index + 1}
       </div>
-      <div className="col-span-2 min-w-0 sm:col-span-1">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 sm:hidden">
+      <div className="invoice-item-wide col-span-2 min-w-0">
+        <span className="invoice-item-label mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
           Description
         </span>
         <EditableInput
@@ -680,12 +683,12 @@ const EditableInvoiceLineItemRow = memo(function EditableInvoiceLineItemRow({
         />
       </div>
       <div className="min-w-0">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 sm:hidden">
+        <span className="invoice-item-label mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
           Unit Price
         </span>
         <EditableInput
           ariaLabel={`Line item ${index + 1} unit price`}
-          className="rounded-lg tabular-nums sm:text-right"
+          className="invoice-item-numeric rounded-lg tabular-nums"
           error={formatLineItemErrorForDisplay(unitPriceError, "unitPrice")}
           errorId={`line-item-${index}-unit-price-error`}
           inputMode="decimal"
@@ -696,12 +699,12 @@ const EditableInvoiceLineItemRow = memo(function EditableInvoiceLineItemRow({
         />
       </div>
       <div className="min-w-0">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600 sm:hidden">
+        <span className="invoice-item-label mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600">
           Qty
         </span>
         <EditableInput
           ariaLabel={`Line item ${index + 1} quantity`}
-          className="rounded-lg tabular-nums sm:text-right"
+          className="invoice-item-numeric rounded-lg tabular-nums"
           error={formatLineItemErrorForDisplay(quantityError, "quantity")}
           errorId={`line-item-${index}-quantity-error`}
           inputMode="decimal"
@@ -711,21 +714,21 @@ const EditableInvoiceLineItemRow = memo(function EditableInvoiceLineItemRow({
           value={item.quantity}
         />
       </div>
-      <div className="min-w-0 pt-2 font-semibold tabular-nums text-slate-950 sm:flex sm:min-h-10 sm:items-center sm:justify-end sm:pt-0 sm:text-right sm:text-sm sm:leading-5">
-        <span className="mr-2 text-xs font-semibold uppercase tracking-wide text-slate-600 sm:hidden">
+      <div className="invoice-item-amount min-w-0 pt-2 font-semibold tabular-nums text-slate-950">
+        <span className="invoice-item-label me-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
           Amount
         </span>
         <span className="min-w-0 [overflow-wrap:anywhere]">{formatCurrency(lineTotal)}</span>
       </div>
       <button
         aria-label={`Remove line item ${index + 1}`}
-        className="inline-flex min-h-11 items-center justify-center gap-2 justify-self-end rounded-md px-2 text-slate-500 opacity-100 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-30 sm:h-8 sm:min-h-0 sm:w-8 sm:gap-0 sm:justify-self-auto sm:px-0 sm:text-slate-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100"
+        className="invoice-item-remove inline-flex min-h-11 items-center justify-center gap-2 justify-self-end rounded-md px-2 text-slate-500 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100 disabled:cursor-not-allowed disabled:opacity-30"
         disabled={!canRemove}
         onClick={() => onRemoveLineItem(item.id)}
         type="button"
       >
         <Trash2 aria-hidden="true" className="h-4 w-4" />
-        <span className="sm:hidden">Remove</span>
+        <span className="invoice-item-label">Remove</span>
       </button>
     </div>
   );
@@ -755,39 +758,37 @@ export function EditableInvoiceLineItems({
   | "onUpdateLineItem"
 > & { title?: string }) {
   return (
-    <section className="mt-7">
+    <section className="invoice-items mt-7 min-w-0">
       <h3 className="mb-3 text-sm font-semibold text-slate-950">{title}</h3>
-      <div className="overflow-x-auto border-y border-slate-200 sm:rounded-lg sm:border">
-        <div className="hidden min-w-[720px] border-b border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 sm:grid sm:grid-cols-[3rem_minmax(0,1.6fr)_7rem_5rem_7rem_2rem] sm:gap-3 sm:px-4">
+      <div className="invoice-items-grid min-w-0 border-y border-slate-200 bg-white sm:rounded-lg sm:border">
+        <div className="invoice-item-header hidden gap-3 border-b border-slate-200 py-2.5 text-xs font-semibold text-slate-700">
           <span>No</span>
           <span>Description</span>
-          <span className="text-right">Unit Price</span>
-          <span className="text-right">Qty</span>
-          <span className="text-right">Amount</span>
+          <span className="text-end">Unit Price</span>
+          <span className="text-end">Qty</span>
+          <span className="text-end">Amount</span>
           <span className="sr-only">Remove</span>
         </div>
-        <div className="divide-y divide-slate-200 bg-white sm:min-w-[720px]">
-          {lineItems.map((item, index) => (
-            <EditableInvoiceLineItemRow
-              canRemove={lineItems.length > 1}
-              descriptionError={getLineItemError(index, "description")}
-              formatCurrency={formatCurrency}
-              index={index}
-              item={item}
-              key={item.id}
-              lineTotal={lineItemPreviewTotals[index] ?? 0}
-              onLineItemBlur={onLineItemBlur}
-              onRemoveLineItem={onRemoveLineItem}
-              onUpdateLineItem={onUpdateLineItem}
-              quantityError={getLineItemError(index, "quantity")}
-              unitPriceError={getLineItemError(index, "unitPrice")}
-            />
-          ))}
-        </div>
+        {lineItems.map((item, index) => (
+          <EditableInvoiceLineItemRow
+            canRemove={lineItems.length > 1}
+            descriptionError={getLineItemError(index, "description")}
+            formatCurrency={formatCurrency}
+            index={index}
+            item={item}
+            key={item.id}
+            lineTotal={lineItemPreviewTotals[index] ?? 0}
+            onLineItemBlur={onLineItemBlur}
+            onRemoveLineItem={onRemoveLineItem}
+            onUpdateLineItem={onUpdateLineItem}
+            quantityError={getLineItemError(index, "quantity")}
+            unitPriceError={getLineItemError(index, "unitPrice")}
+          />
+        ))}
       </div>
-      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <button
-          className="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
           onClick={onAddLineItem}
           type="button"
         >
@@ -873,7 +874,7 @@ function EditableTaxRow({
             </div>
             <button
               aria-label={`Switch tax ${index + 1} to fixed amount`}
-              className="inline-flex h-full w-12 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
+              className="inline-flex h-full w-12 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
               onClick={toggleTaxType}
               type="button"
             >
@@ -905,7 +906,7 @@ function EditableTaxRow({
             </div>
             <button
               aria-label={`Switch tax ${index + 1} to percentage`}
-              className="inline-flex h-full w-12 shrink-0 items-center justify-center border-l border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
+              className="inline-flex h-full w-12 shrink-0 items-center justify-center border-l border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
               onClick={toggleTaxType}
               type="button"
             >
@@ -917,7 +918,7 @@ function EditableTaxRow({
       )}
       <button
         aria-label={`Remove tax ${index + 1}`}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
         onClick={() => onRemoveTax(tax.id)}
         type="button"
       >
@@ -958,7 +959,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
           ))}
         </div>
         <button
-          className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
+          className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
           onClick={props.onAddTax}
           type="button"
         >
@@ -968,7 +969,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
 
         {!props.discount.enabled ? (
           <button
-            className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
+            className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
             onClick={() => props.onDiscountEnabledChange(true)}
             type="button"
           >
@@ -1014,7 +1015,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
                   </div>
                   <button
                     aria-label="Switch discount to fixed amount"
-                    className="inline-flex h-full w-12 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
+                    className="inline-flex h-full w-12 shrink-0 items-center justify-center rounded-r-md border border-l-0 border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
                     onClick={props.onDiscountTypeToggle}
                     type="button"
                   >
@@ -1046,7 +1047,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
                   </div>
                   <button
                     aria-label="Switch discount to percentage"
-                    className="inline-flex h-full w-12 shrink-0 items-center justify-center border-l border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
+                    className="inline-flex h-full w-12 shrink-0 items-center justify-center border-l border-slate-200 bg-slate-50 text-slate-600 transition-colors hover:bg-white focus:outline-none focus:ring-4 focus:ring-slate-100"
                     onClick={props.onDiscountTypeToggle}
                     type="button"
                   >
@@ -1058,7 +1059,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
             )}
             <button
               aria-label="Remove discount"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
               onClick={() => props.onDiscountEnabledChange(false)}
               type="button"
             >
@@ -1069,7 +1070,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
 
         {!props.shipping.enabled ? (
           <button
-            className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
+            className="flex h-9 w-fit items-center gap-1.5 py-1.5 text-sm font-semibold text-slate-700 transition-colors hover:text-slate-950 focus:outline-none focus-visible:ring-4 focus-visible:ring-slate-100"
             onClick={() => props.onShippingEnabledChange(true)}
             type="button"
           >
@@ -1114,7 +1115,7 @@ export function EditableInvoiceTotals(props: Pick<EditableInvoiceCanvasProps, "c
             </div>
             <button
               aria-label="Remove shipping"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-4 focus:ring-red-100"
               onClick={() => props.onShippingEnabledChange(false)}
               type="button"
             >
@@ -1150,7 +1151,7 @@ function OptionalPaymentSection({ children, hasContent, hasError, label, emptyLa
     <div className="border-b border-slate-200 last:border-b-0">
       <button aria-controls={contentId} aria-expanded={isOpen} className="flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left text-sm font-medium text-slate-700 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300" onClick={() => setIsOpen((open) => !open)} type="button">
         <span>{isOpen || hasContent ? label : emptyLabel}</span>
-        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 disclosure-chevron ${isOpen ? "rotate-180" : ""}`} />
       </button>
       <div className="pb-4" hidden={!isOpen} id={contentId}>{children}</div>
     </div>
@@ -1263,8 +1264,8 @@ function EditableInvoicePaymentDetails({
         <div className="min-w-0">
           <p className="mb-1.5 text-xs font-medium text-slate-600">Payment QR image</p>
           <button
-            aria-label={payment.paymentQrDataUrl ? "Replace payment QR image" : "Upload payment QR image"}
-            className={`flex w-40 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-center text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 focus:border-slate-500 focus:outline-none focus:ring-4 focus:ring-slate-100 ${payment.paymentQrDataUrl ? "min-h-32" : "min-h-11"}`}
+            aria-label={payment.paymentQrDataUrl ? "Replace payment QR image" : undefined}
+            className={`flex w-40 items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-center text-sm font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 focus:border-slate-500 focus:outline-none focus:ring-4 focus:ring-slate-100 ${payment.paymentQrDataUrl ? "min-h-32" : "min-h-11"}`}
             disabled={isProcessingQr}
             onClick={openQrPicker}
             type="button"
@@ -1287,7 +1288,7 @@ function EditableInvoicePaymentDetails({
           </button>
           <input
             accept=".png,.jpg,.jpeg,image/png,image/jpeg"
-            className="sr-only"
+            hidden
             disabled={isProcessingQr}
             onChange={(event) => handlePaymentQrChange(event.target.files?.[0])}
             ref={qrInputRef}
@@ -1394,6 +1395,7 @@ function EditableInvoiceNotesAndTerms(props: EditableInvoiceCanvasProps) {
 export function EditableInvoiceCanvas(props: EditableInvoiceCanvasProps) {
   return (
     <div className="relative border-y border-slate-200 bg-white sm:rounded-lg sm:border">
+      <h2 className="sr-only">Invoice editor</h2>
       <EditableInvoiceActions
         calculation={props.calculation}
         formatCurrency={props.formatCurrency}

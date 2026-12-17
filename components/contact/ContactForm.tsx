@@ -1,16 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { Check, ChevronDown, RotateCcw } from "lucide-react";
-import {
-  FormEvent,
-  type KeyboardEvent as ReactKeyboardEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState
-} from "react";
-import type { ReactNode } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 
 const topics = [
   "Feedback",
@@ -108,191 +99,20 @@ function isSafeOptionalUrl(value: string) {
   }
 }
 
-function TopicSelect({
-  error,
-  id,
-  onChange,
-  value
-}: {
-  error?: string;
-  id: string;
-  onChange: (value: "" | Topic) => void;
-  value: "" | Topic;
-}) {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectedIndex = topics.findIndex((topic) => topic === value);
-  const [activeIndex, setActiveIndex] = useState(selectedIndex >= 0 ? selectedIndex : 0);
-  const rootRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const listboxId = useId();
-
-  function openSelector(index = selectedIndex >= 0 ? selectedIndex : 0) {
-    setIsOpen(true);
-    setActiveIndex(Math.min(Math.max(index, 0), topics.length - 1));
-  }
-
-  function closeSelector({ returnFocus = true }: { returnFocus?: boolean } = {}) {
-    setIsOpen(false);
-
-    if (returnFocus) {
-      window.requestAnimationFrame(() => {
-        buttonRef.current?.focus();
-      });
-    }
-  }
-
-  function moveActiveOption(index: number) {
-    const nextIndex = Math.min(Math.max(index, 0), topics.length - 1);
-    setActiveIndex(nextIndex);
-    optionRefs.current[nextIndex]?.scrollIntoView({ block: "nearest" });
-  }
-
-  function selectTopic(index: number) {
-    const topic = topics[index];
-
-    if (!topic) {
-      return;
-    }
-
-    onChange(topic);
-    closeSelector();
-  }
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    function handlePointerDown(event: PointerEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) {
-        closeSelector({ returnFocus: false });
-      }
-    }
-
-    document.addEventListener("pointerdown", handlePointerDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [isOpen]);
-
-  useEffect(() => {
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
-  }, [selectedIndex]);
-
-  function handleButtonKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      if (isOpen) {
-        moveActiveOption(activeIndex + 1);
-      } else {
-        openSelector(selectedIndex >= 0 ? selectedIndex : 0);
-      }
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      if (isOpen) {
-        moveActiveOption(activeIndex - 1);
-      } else {
-        openSelector(selectedIndex >= 0 ? selectedIndex : topics.length - 1);
-      }
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      openSelector(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      openSelector(topics.length - 1);
-    } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
-      event.preventDefault();
-      if (isOpen) {
-        selectTopic(activeIndex);
-      } else {
-        openSelector(selectedIndex >= 0 ? selectedIndex : 0);
-      }
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      closeSelector();
-    }
-  }
-
-  return (
-    <div className="relative" ref={rootRef}>
-      <input name="topic" type="hidden" value={value} />
-      <button
-        aria-controls={isOpen ? listboxId : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        aria-expanded={isOpen}
-        aria-haspopup="listbox"
-        className={`${inputClassName} flex items-center justify-between gap-3 text-left ${
-          error ? "border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100" : ""
-        }`}
-        id={id}
-        onClick={() => {
-          if (isOpen) {
-            closeSelector();
-          } else {
-            openSelector(selectedIndex >= 0 ? selectedIndex : 0);
-          }
-        }}
-        onKeyDown={handleButtonKeyDown}
-        ref={buttonRef}
-        type="button"
-      >
-        <span className={value ? "text-slate-950" : "text-slate-400"}>
-          {value || "Choose a topic"}
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-500 transition ${isOpen ? "rotate-180" : ""}`}
-        />
-      </button>
-
-      {isOpen ? (
-        <div className="absolute left-0 top-full z-30 mt-2 w-full overflow-hidden rounded-lg border border-slate-200 bg-white shadow-lg shadow-slate-200/60">
-          <div className="max-h-72 overflow-y-auto py-1.5" id={listboxId} role="listbox">
-            {topics.map((topic, index) => {
-              const isActive = activeIndex === index;
-              const isSelected = topic === value;
-
-              return (
-                <button
-                  aria-selected={isSelected}
-                  className={`grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left text-sm transition ${
-                    isSelected
-                      ? "bg-slate-50 text-slate-800"
-                      : isActive
-                        ? "bg-slate-50 text-slate-950"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
-                  }`}
-                  id={`${listboxId}-${index}`}
-                  key={topic}
-                  onClick={() => selectTopic(index)}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  ref={(element) => {
-                    optionRefs.current[index] = element;
-                  }}
-                  role="option"
-                  tabIndex={-1}
-                  type="button"
-                >
-                  <span className="font-medium">{topic}</span>
-                  {isSelected ? (
-                    <Check aria-hidden="true" className="h-4 w-4 text-slate-700" />
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
+function focusFirstInvalid(form: HTMLFormElement) {
+  window.requestAnimationFrame(() => {
+    form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  });
 }
 
 export function ContactForm() {
   const [form, setForm] = useState<FormState>(initialFormState);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submitting = useRef(false);
+  const clearButton = useRef<HTMLButtonElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const [clearedForm, setClearedForm] = useState<FormState | null>(null);
   const [turnstileScriptFailed, setTurnstileScriptFailed] = useState(false);
   const [status, setStatus] = useState<{
     type: "success" | "error";
@@ -307,6 +127,7 @@ export function ContactForm() {
   function updateField(field: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+    setClearedForm(null);
   }
 
   function resetTurnstile() {
@@ -314,20 +135,33 @@ export function ContactForm() {
   }
 
   function clearEverything() {
+    if (submitting.current || !Object.values(form).some(Boolean)) return;
+    setClearedForm(form);
     setForm(initialFormState);
     setErrors({});
     setStatus(null);
     resetTurnstile();
+    window.requestAnimationFrame(() => undoButton.current?.focus());
+  }
+
+  function restoreClearedForm() {
+    if (!clearedForm || submitting.current) return;
+    setForm(clearedForm);
+    setClearedForm(null);
+    window.requestAnimationFrame(() => clearButton.current?.focus());
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submitting.current) return;
+    const formElement = event.currentTarget;
     setStatus(null);
 
     const nextErrors = validateForm(form);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
+      focusFirstInvalid(formElement);
       return;
     }
 
@@ -339,7 +173,7 @@ export function ContactForm() {
       return;
     }
 
-    const formData = new FormData(event.currentTarget);
+    const formData = new FormData(formElement);
     const turnstileToken = formData.get("cf-turnstile-response");
 
     if (typeof turnstileToken !== "string" || !turnstileToken) {
@@ -351,6 +185,8 @@ export function ContactForm() {
       return;
     }
 
+    submitting.current = true;
+    setClearedForm(null);
     setIsSubmitting(true);
 
     try {
@@ -375,6 +211,7 @@ export function ContactForm() {
       if (!response.ok || !data.ok) {
         if (data.errors) {
           setErrors(data.errors);
+          focusFirstInvalid(formElement);
         }
         setStatus({
           type: "error",
@@ -398,7 +235,7 @@ export function ContactForm() {
       setErrors({});
       setStatus({
         type: "success",
-        message: "Thanks - your message was sent."
+        message: "Message sent. Thank you."
       });
       resetTurnstile();
     } catch {
@@ -409,6 +246,7 @@ export function ContactForm() {
       });
       resetTurnstile();
     } finally {
+      submitting.current = false;
       setIsSubmitting(false);
     }
   }
@@ -422,160 +260,189 @@ export function ContactForm() {
           strategy="afterInteractive"
         />
       ) : null}
-      <div className="mb-8 flex flex-wrap gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <button
-          className="inline-flex h-10 items-center gap-2 rounded-lg border border-red-200 bg-white px-3 text-sm font-semibold text-red-700 transition hover:bg-red-50 focus:outline-none focus:ring-4 focus:ring-red-100"
+          className="min-h-11 rounded-md px-2 text-sm font-medium text-slate-600 hover:bg-surface-subtle hover:text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-50"
+          disabled={isSubmitting || !Object.values(form).some(Boolean)}
           onClick={clearEverything}
+          ref={clearButton}
           type="button"
         >
-          <RotateCcw aria-hidden="true" className="h-4 w-4" />
-          Reset / Clear everything
+          Clear form
         </button>
+        {clearedForm ? (
+          <>
+            <span className="text-sm text-slate-600" role="status">Form cleared.</span>
+            <button
+              className="min-h-11 rounded-md px-2 text-sm font-semibold underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+              onClick={restoreClearedForm}
+              ref={undoButton}
+              type="button"
+            >
+              Undo clear
+            </button>
+          </>
+        ) : null}
       </div>
       <form className="grid gap-5" onSubmit={handleSubmit} noValidate>
-      <div className="hidden" aria-hidden="true">
-        <label htmlFor="companyWebsite">Company website</label>
-        <input
-          id="companyWebsite"
-          name="companyWebsite"
-          tabIndex={-1}
-          autoComplete="off"
-          value={form.companyWebsite}
-          onChange={(event) => updateField("companyWebsite", event.target.value)}
-        />
-      </div>
+        <fieldset aria-busy={isSubmitting} className="grid min-w-0 gap-5" disabled={isSubmitting}>
+          <legend className="sr-only">Contact details and message</legend>
+          <div className="hidden" aria-hidden="true">
+            <label htmlFor="companyWebsite">Company website</label>
+            <input
+              id="companyWebsite"
+              name="companyWebsite"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.companyWebsite}
+              onChange={(event) => updateField("companyWebsite", event.target.value)}
+            />
+          </div>
 
-      <div className="grid gap-5 md:grid-cols-2">
-        <FormField
-          error={errors.name}
-          id="name"
-          label="Name"
+          <div className="grid gap-5 md:grid-cols-2">
+            <FormField
+              error={errors.name}
+              id="name"
+              label="Name"
+            >
+              <input
+                className={inputClassName}
+                id="name"
+                name="name"
+                placeholder="Your name"
+                type="text"
+                autoComplete="name"
+                maxLength={80}
+                required
+                value={form.name}
+                onChange={(event) => updateField("name", event.target.value)}
+                aria-describedby={errors.name ? "name-error" : undefined}
+                aria-invalid={Boolean(errors.name)}
+              />
+            </FormField>
+
+            <FormField
+              error={errors.email}
+              id="email"
+              label="Email"
+            >
+              <input
+                className={inputClassName}
+                id="email"
+                name="email"
+                placeholder="Your email address"
+                type="email"
+                autoComplete="email"
+                maxLength={120}
+                required
+                spellCheck={false}
+                value={form.email}
+                onChange={(event) => updateField("email", event.target.value)}
+                aria-describedby={errors.email ? "email-error" : undefined}
+                aria-invalid={Boolean(errors.email)}
+              />
+            </FormField>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            <FormField error={errors.topic} id="topic" label="Topic">
+              <select
+                aria-describedby={errors.topic ? "topic-error" : undefined}
+                aria-invalid={Boolean(errors.topic)}
+                className={inputClassName}
+                id="topic"
+                name="topic"
+                onChange={(event) => updateField("topic", event.target.value)}
+                required
+                value={form.topic}
+              >
+                <option value="" disabled>Choose a topic</option>
+                {topics.map((topic) => <option key={topic} value={topic}>{topic}</option>)}
+              </select>
+            </FormField>
+
+            <FormField error={errors.pageUrl} id="pageUrl" label="Page or tool URL (optional)">
+              <input
+                className={inputClassName}
+                id="pageUrl"
+                name="pageUrl"
+                type="text"
+                inputMode="url"
+                maxLength={300}
+                placeholder="e.g. /tools/cash-flow-calculator"
+                value={form.pageUrl}
+                onChange={(event) => updateField("pageUrl", event.target.value)}
+                aria-describedby={errors.pageUrl ? "pageUrl-error" : undefined}
+                aria-invalid={Boolean(errors.pageUrl)}
+              />
+            </FormField>
+          </div>
+
+          <FormField error={errors.subject} id="subject" label="Subject">
+            <input
+              className={inputClassName}
+              id="subject"
+              name="subject"
+              placeholder="Short subject"
+              type="text"
+              maxLength={120}
+              required
+              value={form.subject}
+              onChange={(event) => updateField("subject", event.target.value)}
+              aria-describedby={errors.subject ? "subject-error" : undefined}
+              aria-invalid={Boolean(errors.subject)}
+            />
+          </FormField>
+
+          <FormField error={errors.message} id="message" label="Message">
+            <textarea
+              className={`${inputClassName} min-h-40 resize-y py-3`}
+              id="message"
+              name="message"
+              maxLength={3000}
+              placeholder="Describe your message…"
+              required
+              value={form.message}
+              onChange={(event) => updateField("message", event.target.value)}
+              aria-describedby={errors.message ? "message-error" : undefined}
+              aria-invalid={Boolean(errors.message)}
+            />
+          </FormField>
+        </fieldset>
+
+        {generalStatus ? (
+          <div
+            className={`rounded-lg border p-4 text-sm leading-6 ${
+              generalStatus.type === "success"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
+            }`}
+            role={generalStatus.type === "error" ? "alert" : "status"}
+          >
+            {generalStatus.message}
+          </div>
+        ) : null}
+
+        {isTurnstileConfigured ? (
+          <div className="cf-turnstile" data-sitekey={turnstileSiteKey} />
+        ) : null}
+
+        {showVerificationError ? <VerificationInlineError /> : null}
+
+        <button
+          className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transition-none sm:w-fit"
+          type="submit"
+          disabled={isSubmitting || isTurnstileUnavailable}
         >
-          <input
-            className={inputClassName}
-            id="name"
-            name="name"
-            placeholder="Your name"
-            type="text"
-            autoComplete="name"
-            maxLength={80}
-            value={form.name}
-            onChange={(event) => updateField("name", event.target.value)}
-            aria-describedby={errors.name ? "name-error" : undefined}
-            aria-invalid={Boolean(errors.name)}
-          />
-        </FormField>
-
-        <FormField
-          error={errors.email}
-          id="email"
-          label="Email"
-        >
-          <input
-            className={inputClassName}
-            id="email"
-            name="email"
-            placeholder="Your email address"
-            type="email"
-            autoComplete="email"
-            maxLength={120}
-            value={form.email}
-            onChange={(event) => updateField("email", event.target.value)}
-            aria-describedby={errors.email ? "email-error" : undefined}
-            aria-invalid={Boolean(errors.email)}
-          />
-        </FormField>
-      </div>
-
-      <div className="grid gap-5 md:grid-cols-2">
-        <FormField error={errors.topic} id="topic" label="Topic / reason">
-          <TopicSelect
-            error={errors.topic}
-            id="topic"
-            value={form.topic}
-            onChange={(topic) => updateField("topic", topic)}
-          />
-        </FormField>
-
-        <FormField error={errors.pageUrl} id="pageUrl" label="Page or tool URL (optional)">
-          <input
-            className={inputClassName}
-            id="pageUrl"
-            name="pageUrl"
-            type="text"
-            inputMode="url"
-            maxLength={300}
-            placeholder="e.g. /tools/cash-flow-calculator"
-            value={form.pageUrl}
-            onChange={(event) => updateField("pageUrl", event.target.value)}
-            aria-describedby={errors.pageUrl ? "pageUrl-error" : undefined}
-            aria-invalid={Boolean(errors.pageUrl)}
-          />
-        </FormField>
-      </div>
-
-      <FormField error={errors.subject} id="subject" label="Subject">
-        <input
-          className={inputClassName}
-          id="subject"
-          name="subject"
-          placeholder="Short subject"
-          type="text"
-          maxLength={120}
-          value={form.subject}
-          onChange={(event) => updateField("subject", event.target.value)}
-          aria-describedby={errors.subject ? "subject-error" : undefined}
-          aria-invalid={Boolean(errors.subject)}
-        />
-      </FormField>
-
-      <FormField error={errors.message} id="message" label="Message">
-        <textarea
-          className={`${inputClassName} min-h-40 resize-y py-3`}
-          id="message"
-          name="message"
-          maxLength={3000}
-          placeholder="Describe your message here..."
-          value={form.message}
-          onChange={(event) => updateField("message", event.target.value)}
-          aria-describedby={errors.message ? "message-error" : undefined}
-          aria-invalid={Boolean(errors.message)}
-        />
-      </FormField>
-
-      {generalStatus ? (
-        <div
-          className={`rounded-lg border p-4 text-sm leading-6 ${
-            generalStatus.type === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800"
-          }`}
-          role="status"
-        >
-          {generalStatus.message}
-        </div>
-      ) : null}
-
-      {isTurnstileConfigured ? (
-        <div className="cf-turnstile" data-sitekey={turnstileSiteKey} />
-      ) : null}
-
-      {showVerificationError ? <VerificationInlineError /> : null}
-
-      <button
-        className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100 disabled:cursor-not-allowed disabled:opacity-60 sm:w-fit"
-        type="submit"
-        disabled={isSubmitting || isTurnstileUnavailable}
-      >
-        {isSubmitting ? "Sending..." : "Send message"}
-      </button>
+          {isSubmitting ? "Sending…" : "Send message"}
+        </button>
       </form>
     </>
   );
 }
 
 const inputClassName =
-  "h-12 w-full rounded-md border border-slate-200 bg-white px-4 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-slate-500 focus:ring-4 focus:ring-slate-100";
+  "h-12 w-full rounded-md border border-control-border bg-surface px-4 text-base text-slate-950 outline-none transition-colors placeholder:text-slate-500 enabled:hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[invalid=true]:border-field-error disabled:bg-slate-50 motion-reduce:transition-none sm:text-sm";
 
 function getTurnstileUnavailableMessage(isConfigured: boolean): string {
   if (process.env.NODE_ENV === "development" && !isConfigured) {

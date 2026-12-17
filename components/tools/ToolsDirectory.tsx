@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ToolDirectoryLink } from "./ToolDirectoryLink";
 import { toolsByCategory } from "@/lib/data/tools";
 
 /**
@@ -32,12 +32,9 @@ export function ToolsDirectory() {
               <li key={tool.slug}>
                 {/* The negative margin cancels the tap-target padding, so the
                     text still lines up with the heading above it. */}
-                <Link
-                  className="-mx-2 block rounded px-2 py-2.5 text-base leading-6 text-slate-700 underline-offset-4 transition-colors hover:text-slate-950 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400"
-                  href={tool.href}
-                >
+                <ToolDirectoryLink href={tool.href} prefetch={tool.slug === "invoice-generator" || tool.slug === "receipt-generator"}>
                   {tool.name}
-                </Link>
+                </ToolDirectoryLink>
               </li>
             ))}
           </ul>

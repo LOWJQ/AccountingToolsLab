@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
 import { SiteTelemetry } from "@/components/analytics/SiteTelemetry";
@@ -16,6 +16,8 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap"
 });
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -61,6 +63,7 @@ export default function RootLayout({
   return (
     <html lang="en-MY" className={inter.variable}>
       <body>
+        <a className="skip-link" href="#main-content">Skip to main content</a>
         {/* Emitted here rather than on the homepage so the @id references
             other nodes make (Article publisher, WebSite publisher) resolve
             on every page instead of dangling. */}

@@ -11,11 +11,18 @@
   `SelectMenu` sizing props instead of styling its descendants from callers.
 - Use the named Tailwind layers for overlays that cross feature boundaries.
   Keep local layer values inside an isolated component.
+- Align page content with `page-frame`. Let editor panels reflow by available
+  width, and keep genuine data-table scrolling inside the table region.
 - Reserve elevation for floating surfaces. Use the semantic control border,
   focus, and subtle-surface styles where they already match the role.
 - Check changed controls on desktop and mobile with a keyboard. Verify focus,
   disabled and error states, reduced motion, and forced colors as applicable.
   Preserve the 16 px mobile tool-field text and 44 px standard tool controls.
+- Focus the first invalid field after submission. Preserve drafts through
+  recoverable failures, restore focus when closing temporary surfaces, and
+  guard asynchronous actions against duplicate activation.
+- Use the shared feedback motion for disclosures. Keep focus and input
+  available during animation and verify the reduced-motion state.
 - Compare representative route and state screenshots before and after a shared
   visual change. Describe intended differences and approved exceptions in the
   [design-system guidance](README.md#design-system).

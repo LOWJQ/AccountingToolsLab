@@ -25,13 +25,18 @@ const config: Config = {
         popover: "0 8px 24px -8px rgb(15 23 42 / 0.22)"
       },
       zIndex: {
+        "header-menu": "10",
+        "header-currency": "20",
         "tool-sticky": "30",
         popover: "40",
         header: "50",
         modal: "60"
       },
       transitionDuration: {
-        "sticky-ui": "300ms"
+        feedback: "120ms"
+      },
+      transitionTimingFunction: {
+        feedback: "cubic-bezier(0.2, 0, 0, 1)"
       }
     }
   },

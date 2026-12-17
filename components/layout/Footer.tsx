@@ -45,8 +45,8 @@ const trustPoints = ["Free tools", "MYR support", "No sign-up needed"];
 
 export function Footer() {
   return (
-    <footer className="border-t border-stone-200 bg-white text-stone-900">
-      <div className="mx-auto max-w-[1240px] px-3 py-12 sm:px-5 sm:py-14 lg:px-6 lg:py-16">
+    <footer className="border-t border-stone-200 bg-white pb-[env(safe-area-inset-bottom,0px)] text-stone-900">
+      <div className="page-frame py-12 sm:py-14 lg:py-16">
         <div className="flex flex-col gap-12 lg:flex-row lg:items-start lg:justify-between lg:gap-16">
           <section aria-labelledby="footer-brand" className="max-w-[420px]">
             <Link className="inline-flex items-center" href="/" aria-label="AccountingToolsLab home">
@@ -68,7 +68,7 @@ export function Footer() {
             <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-stone-500">
               {trustPoints.map((point, index) => (
                 <span className="inline-flex items-center" key={point}>
-                  {index > 0 ? <span className="mr-3 text-stone-300">·</span> : null}
+                  {index > 0 ? <span aria-hidden="true" className="mr-3 text-stone-300">·</span> : null}
                   {point}
                 </span>
               ))}

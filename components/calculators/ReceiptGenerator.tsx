@@ -33,7 +33,7 @@ export function ReceiptGenerator({ onCompletionChange }: { onCompletionChange?: 
   const document = useMemo(() => toInvoiceDocument(receipt), [receipt]);
   const validation = useInvoiceValidation(document, receipt.items, { touchedFields });
   const pdfParams = useMemo(() => ({ calculation: validation.calculation, formatCurrency, invoiceData: document, labels: createReceiptPdfLabels(receipt) }), [document, formatCurrency, receipt, validation.calculation]);
-  const pdf = useInvoicePdf({ invoiceNumber: receipt.receiptNumber, pdfParams, saveUsedInvoiceNumber: draft.markNumberUsed });
+  const pdf = useInvoicePdf({ editorRef, invoiceNumber: receipt.receiptNumber, pdfParams, saveUsedInvoiceNumber: draft.markNumberUsed });
   const complete = pdf.pdfStage === "downloaded" && !!pdf.completedPdf;
   useEffect(() => { onCompletionChange?.(complete); }, [complete, onCompletionChange]);
   const entries = useMemo(() => historyOpen ? library.receipts.map(entry => ({
@@ -65,11 +65,11 @@ export function ReceiptGenerator({ onCompletionChange }: { onCompletionChange?: 
     return multiline ? <EditableTextarea {...props} /> : <EditableInput {...props} type={type} />;
   }
 
-  if (!draft.ready) return <p className="text-sm text-slate-600" role="status">Loading the receipt form…</p>;
+  if (!draft.ready) return <p className="min-h-[min(32rem,60svh)] border-y border-slate-200 py-5 text-sm text-slate-600 sm:rounded-lg sm:border sm:p-6" role="status">Loading the receipt form…</p>;
   return <>
     {complete && pdf.completedPdf ? <InvoiceDownloadComplete documentKind="receipt"
       invoiceNumber={pdf.completedPdf.invoiceNumber} customerName={pdf.completedPdf.customerName} total={pdf.completedPdf.total}
-      autosaveError={draft.saveError} pdfStatus={pdf.pdfStatus} onDownload={pdf.downloadCompletedPdf} onEdit={pdf.returnToEditor}
+      autosaveError={draft.saveError} pdfStatus={pdf.pdfStatus} onDownload={pdf.downloadCompletedPdf} onEdit={pdf.editCompletedPdf}
       onNewInvoice={() => beginNew()} onHistory={() => setHistoryOpen(true)} /> :
     <div className="relative min-w-0 border-y border-slate-200 bg-white sm:rounded-lg sm:border [&_button]:min-h-11 [&_input]:text-base [&_textarea]:text-base sm:[&_input]:text-sm sm:[&_textarea]:text-sm" ref={editorRef}>
       <EditableInvoiceActions documentKind="receipt" calculation={validation.calculation} formatCurrency={formatCurrency} savedInvoiceCount={library.receipts.length}

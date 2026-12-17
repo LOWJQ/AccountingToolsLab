@@ -278,7 +278,7 @@ function HeroInvoicePreview() {
             </dl>
             <div className="mt-2 flex items-center gap-2">
               <QrCode aria-hidden="true" className="h-9 w-9 shrink-0 text-slate-950" strokeWidth={1.8} />
-              <p className="text-[0.58rem] leading-3 text-slate-400">Scan to pay via DuitNow QR</p>
+              <p className="text-[0.58rem] leading-3 text-slate-600">Scan to pay via DuitNow QR</p>
             </div>
           </div>
           <div className="space-y-1.5 text-[0.66rem]">
@@ -429,9 +429,9 @@ function GuideCard({ guide }: { guide: (typeof guideCards)[number] }) {
 
 export default function HomePage() {
   return (
-    <main className={`${playfair.variable} bg-white text-slate-950`}>
+    <main id="main-content" tabIndex={-1} className={`${playfair.variable} bg-white text-slate-950`}>
       <section className="border-b border-slate-200">
-        <div className="mx-auto grid max-w-[1240px] gap-12 px-4 py-14 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(32rem,1fr)] lg:items-center lg:px-8 lg:py-20">
+        <div className="page-frame grid gap-10 py-14 sm:gap-12 sm:py-16 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center lg:py-20">
           <div>
             <h1 className="font-display text-balance text-4xl font-bold leading-tight text-slate-950 sm:text-5xl lg:text-[3.4rem]">
               Simple Accounting Tools for Everyday Business Work
@@ -469,7 +469,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8">
+      <section className="page-frame py-14 sm:py-16">
         <SectionTitle
           action={<InlineAction href="/tools">All tools</InlineAction>}
           description="Practical tools for Malaysian businesses, freelancers, traders, students, and beginners."
@@ -484,7 +484,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
+      <section className="page-frame pb-14 sm:pb-16">
         <h2 className="text-center font-display text-3xl font-bold text-slate-950">
           Why Choose Accounting Tools Lab?
         </h2>
@@ -516,7 +516,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
+      <section className="page-frame pb-14 sm:pb-16">
         <h2 className="text-center font-display text-3xl font-bold text-slate-950">How It Works</h2>
         <div className="mt-8 grid gap-5 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-center">
           {steps.map((step, index) => {
@@ -542,7 +542,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
+      <section className="page-frame pb-14 sm:pb-16">
         <SectionTitle
           action={<InlineAction href="/guides">All guides</InlineAction>}
           description="Straightforward accounting explainers for invoices, debit and credit, and bookkeeping checks."
@@ -557,7 +557,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-4 pb-14 sm:px-6 sm:pb-16 lg:px-8">
+      <section className="page-frame pb-14 sm:pb-16">
         <div className="rounded-lg border border-slate-200 bg-surface-subtle p-6 sm:p-8">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
             <div>

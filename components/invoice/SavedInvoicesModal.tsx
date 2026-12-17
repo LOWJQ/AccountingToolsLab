@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Copy, Download, FolderOpen, Trash2, Upload, X } from "lucide-react";
-import { trapModalFocus } from "@/components/invoice/modal-focus";
+import { useEditorDialog } from "@/components/invoice/modal-focus";
 import {
   ATL_MAX_SAVED_INVOICES,
   ATL_SAVED_INVOICE_WARN_AT,
@@ -57,49 +57,26 @@ export function SavedInvoicesModal({
   onImportBackup,
   onOpenInvoice
 }: SavedInvoicesModalProps) {
-  const dialogRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useEditorDialog(isOpen);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelDeleteRef = useRef<HTMLButtonElement>(null);
   const importInputRef = useRef<HTMLInputElement>(null);
-  const previousActiveElementRef = useRef<HTMLElement | null>(null);
   /** Delete confirms inline on the row, so no dialog opens on top of a dialog. */
   const [pendingDeleteId, setPendingDeleteId] = useState("");
   const [backupStatus, setBackupStatus] = useState<BackupStatus | null>(null);
+  const [deleteStatus, setDeleteStatus] = useState("");
 
   useEffect(() => {
     if (!isOpen) {
       setPendingDeleteId("");
       setBackupStatus(null);
-      return;
+      setDeleteStatus("");
     }
+  }, [isOpen]);
 
-    previousActiveElementRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeButtonRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = previousOverflow;
-
-      const previousActiveElement = previousActiveElementRef.current;
-
-      if (previousActiveElement && document.contains(previousActiveElement)) {
-        previousActiveElement.focus();
-      }
-
-      previousActiveElementRef.current = null;
-    };
-  }, [isOpen, onClose]);
+  useEffect(() => {
+    if (pendingDeleteId) cancelDeleteRef.current?.focus();
+  }, [pendingDeleteId]);
 
   if (!isOpen) {
     return null;
@@ -112,19 +89,19 @@ export function SavedInvoicesModal({
   };
 
   return (
-    <div
-      className="editor-dialog-backdrop"
-      onClick={onClose}
+    <dialog
+      aria-labelledby="saved-invoices-title"
+      className="editor-dialog"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      ref={dialogRef}
     >
-      <div
-        aria-labelledby="saved-invoices-title"
-        aria-modal="true"
-        className="flex max-h-[85dvh] w-full min-w-0 max-w-2xl flex-col rounded-lg border border-slate-200 bg-surface shadow-xl"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => trapModalFocus(event, dialogRef.current)}
-        ref={dialogRef}
-        role="dialog"
-      >
+      <div className="flex max-h-[min(85dvh,100%)] w-full min-w-0 max-w-2xl flex-col rounded-lg border border-slate-200 bg-surface shadow-xl">
         <div className="flex shrink-0 items-start justify-between gap-4 px-5 pb-4 pt-5">
           <div>
             <h2 className="text-lg font-semibold text-slate-950" id="saved-invoices-title">
@@ -199,7 +176,13 @@ export function SavedInvoicesModal({
                             <span className="w-full text-sm text-slate-700 sm:text-right">Delete this {documentKind}?</span>
                             <button
                               className={rowActionClassName}
-                              onClick={() => setPendingDeleteId("")}
+                              onClick={() => {
+                                setPendingDeleteId("");
+                                window.requestAnimationFrame(() => {
+                                  document.getElementById(`delete-saved-${invoice.id}`)?.focus();
+                                });
+                              }}
+                              ref={cancelDeleteRef}
                               type="button"
                             >
                               Cancel
@@ -209,6 +192,8 @@ export function SavedInvoicesModal({
                               onClick={() => {
                                 setPendingDeleteId("");
                                 onDelete(invoice.id);
+                                setDeleteStatus(`${getDocumentLabel(invoice)} deleted.`);
+                                closeButtonRef.current?.focus();
                               }}
                               type="button"
                             >
@@ -239,6 +224,7 @@ export function SavedInvoicesModal({
                             <button
                               aria-label={`Delete ${getDocumentLabel(invoice)}`}
                               className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-2 text-sm font-medium text-red-700 transition-colors hover:bg-red-50 hover:text-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2"
+                              id={`delete-saved-${invoice.id}`}
                               onClick={() => setPendingDeleteId(invoice.id)}
                               type="button"
                             >
@@ -255,6 +241,7 @@ export function SavedInvoicesModal({
             </>
           )}
         </div>
+        <p className="sr-only" role="status">{deleteStatus}</p>
 
         <div className="mx-5 shrink-0 border-t border-slate-200 pb-5 pt-3">
           <div className="flex flex-wrap gap-2">
@@ -311,6 +298,6 @@ export function SavedInvoicesModal({
           ) : null}
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -11,7 +11,7 @@ export function InvoiceGeneratorWorkspace({ intro, children }: { intro: ReactNod
   }, [isComplete]);
 
   return (
-    <div className={`flex flex-col gap-10 ${isComplete ? "min-h-[calc(100svh-14rem)]" : ""}`}>
+    <div className={`flex min-w-0 flex-col gap-7 sm:gap-10 ${isComplete ? "min-h-[calc(100svh-14rem)]" : ""}`}>
       {!isComplete ? intro : null}
       <InvoiceGenerator onCompletionChange={setIsComplete} />
       {!isComplete ? children : null}

@@ -77,11 +77,63 @@ standard tool controls. The mobile tool-page rule keeps text entry at 16 px.
 
 Use `z-tool-sticky` (30) for a sticky toolbar, `z-popover` (40) for a
 floating surface above tool content, `z-header` (50) for the global
-header, and `z-modal` (60) for the editor dialog backdrop. Layers inside
-the header are local to its stacking context. Reconciliation’s native
-`dialog.showModal()` uses the browser top layer. The sticky header and
-editor toolbar share `duration-sticky-ui` and disable those transitions
-when reduced motion is requested.
+header, and `z-modal` (60) for the skip link above site chrome. Layers inside
+the header are local to its stacking context. The editors and reconciliation
+use `dialog.showModal()` and the browser top layer.
+
+### Responsive layout
+
+- Use `page-frame` for the shared 1240 px content axis and the existing
+  16, 24, and 32 px gutters. The frame, navigation, and editor overlays
+  account for device safe areas. Keep full-width backgrounds on the outer
+  section so the contents align with the frame.
+- Invoice and receipt line items default to stacked fields. At 40 rem of
+  editor width, the labels and fields align in columns. Subgrid shares
+  tracks between the header and item rows where available. The same
+  column definition provides a regular-grid fallback.
+- Keep editable rows in normal flow. Give long user data wrapping room and
+  put genuine wide data tables in a named, keyboard-focusable scroll region
+  where needed. Reserve space while browser-saved receipt data loads.
+- Header overlays use layers local to the header. Scrollable menus use the
+  measured header height and the dynamic viewport. Keep document actions
+  on the existing tool-sticky layer and dialogs on the modal layer.
+
+### Interaction and recovery
+
+- Use native controls for standard form choices. In the shared option picker,
+  arrows and typing move the highlighted option, Enter commits the choice,
+  and Escape returns focus to the trigger without changing the selection.
+- Focus the first invalid field after submission and associate each field
+  with its error. Keep entered values through recoverable failures and give
+  the user a clear way to retry. Keep contact-form undo in the current page
+  session because contact drafts can contain personal data.
+- Guard asynchronous actions at the point they start and show a pending state.
+  When a completed download leads back to editing, restore the scroll position
+  and focus the editor’s download action.
+
+### Motion
+
+- Use `duration-feedback` (120 ms) and `ease-feedback` for short state
+  feedback. Use `disclosure-chevron` for reversible rotation and
+  `popover-enter` for an opacity cue at the panel’s final location.
+- Open and close surfaces immediately for input and focus. Keep dialogs,
+  tabs, and in-flow disclosure content available as soon as their state
+  changes. Avoid animating layout properties or adding travel to navigation
+  links.
+- On desktop the header tracks scroll direction and the document toolbar
+  shares its visible edge. Keep the header pinned on mobile and when reduced
+  motion is enabled. Use immediate scroll positioning for reduced motion.
+
+### Accessibility
+
+- Give each route one `main` landmark with `id="main-content"` and
+  `tabIndex={-1}` for the shared skip link. Keep headings and table headers
+  meaningful when read without the visual layout.
+- Prefer the native modal dialog with a visible title, a safe initial
+  action, Escape dismissal, and focus returned to the invoking control.
+  Keep duplicate file inputs hidden when a named button opens the picker.
+- Pair automated scans with keyboard, high-contrast, and zoom checks.
+  Identify the tested routes and states when reporting results.
 
 ### Visual hierarchy and color
 

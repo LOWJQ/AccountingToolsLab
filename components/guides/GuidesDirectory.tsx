@@ -31,13 +31,13 @@ function GuideCard({ guide }: { guide: Guide }) {
 
   return (
     <Link
-      className="group flex min-h-[164px] items-start gap-4 rounded-lg border border-slate-200 bg-white p-5 transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+      className="group flex min-h-[164px] items-start gap-4 rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
       href={guide.href}
     >
       {body}
       <ArrowRight
         aria-hidden="true"
-        className="mt-1 h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
+        className="mt-1 h-4 w-4 shrink-0 text-slate-500 transition-colors group-hover:text-slate-900"
       />
     </Link>
   );

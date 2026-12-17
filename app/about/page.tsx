@@ -61,7 +61,7 @@ export default function AboutPage() {
         ]}
       />
 
-      <main className="bg-white">
+      <main id="main-content" tabIndex={-1} className="bg-white">
         <section className="w-full bg-white">
           <Container className="gap-0 pt-12 pb-8 sm:pt-16 sm:pb-10 lg:pt-20 lg:pb-12">
             <h1 className="mx-auto max-w-4xl text-center article-title text-slate-950">
@@ -147,14 +147,14 @@ export default function AboutPage() {
           <div className="mt-6 grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
             {currentTools.map((tool) => (
               <Link
-                className="group flex items-center justify-between gap-4 border-b border-slate-200 py-4 text-sm font-semibold leading-6 text-slate-950 transition hover:border-slate-300 hover:text-teal-700 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                className="group flex items-center justify-between gap-4 border-b border-slate-200 py-4 text-sm font-semibold leading-6 text-slate-950 transition-colors hover:border-slate-300 hover:text-teal-700 focus:outline-none focus:ring-4 focus:ring-slate-100"
                 href={tool.href}
                 key={tool.href}
               >
                 <span>{tool.label}</span>
                 <ArrowRight
                   aria-hidden="true"
-                  className="h-4 w-4 shrink-0 text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-slate-900"
+                  className="h-4 w-4 shrink-0 text-slate-500 transition-colors group-hover:text-slate-900"
                 />
               </Link>
             ))}
@@ -174,14 +174,14 @@ export default function AboutPage() {
             </div>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
               <Link
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
                 href="/tools"
               >
                 View All Tools
                 <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
               <Link
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-900 bg-white px-5 text-sm font-semibold text-slate-950 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-900 bg-white px-5 text-sm font-semibold text-slate-950 transition-colors hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
                 href="/tools/invoice-generator"
               >
                 Create Invoice

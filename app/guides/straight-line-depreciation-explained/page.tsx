@@ -257,7 +257,7 @@ export default function StraightLineDepreciationGuidePage() {
         slug="straight-line-depreciation-explained"
       />
 
-      <main className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="page-frame py-8 sm:py-12">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-950">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
@@ -445,7 +445,7 @@ export default function StraightLineDepreciationGuidePage() {
                 These follow their own rules and their own rates.
               </p>
               <SimpleTable
-                headers={["", "Accounting depreciation", "Capital allowances"]}
+                headers={["Comparison", "Accounting depreciation", "Capital allowances"]}
                 rows={[
                   ["Purpose", "Spread cost across the years used", "Grant tax relief on qualifying assets"],
                   ["Who sets the rate", "You do, through your estimates", "Prescribed by asset category"],

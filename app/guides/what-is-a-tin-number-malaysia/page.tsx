@@ -266,7 +266,7 @@ export default function TinNumberMalaysiaGuidePage() {
         slug="what-is-a-tin-number-malaysia"
       />
 
-      <main className="mx-auto w-full max-w-[1240px] px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="page-frame py-8 sm:py-12">
         <nav aria-label="Breadcrumb" className="text-sm text-slate-950">
           <ol className="flex flex-wrap items-center gap-2">
             <li>

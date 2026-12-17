@@ -36,27 +36,33 @@ export function SelectMenu<T extends string>({
   value
 }: SelectMenuProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
-  const selectedIndex = Math.max(
-    options.findIndex((option) => option.value === value),
-    0
-  );
-  const [activeIndex, setActiveIndex] = useState(selectedIndex);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const initialIndex = Math.max(selectedIndex, 0);
+  const [activeIndex, setActiveIndex] = useState(initialIndex);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const typeahead = useRef({ text: "", time: 0 });
   const reactId = useId();
   const triggerId = id ?? `${reactId}-trigger`;
   const listboxId = `${reactId}-listbox`;
+  const valueId = `${reactId}-value`;
   const selectedOption = options[selectedIndex];
 
   useEffect(() => {
-    setActiveIndex(selectedIndex);
-  }, [selectedIndex]);
+    setActiveIndex(initialIndex);
+  }, [initialIndex]);
 
   useEffect(() => {
     if (!isOpen) {
       return;
     }
+    if (options.length === 0) {
+      setIsOpen(false);
+      return;
+    }
+
+    optionRefs.current[initialIndex]?.focus();
 
     function handlePointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) {
@@ -67,12 +73,12 @@ export function SelectMenu<T extends string>({
     document.addEventListener("pointerdown", handlePointerDown);
 
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [isOpen]);
+  }, [initialIndex, isOpen, options.length]);
 
-  function openAt(index: number) {
+  function openMenu() {
+    typeahead.current = { text: "", time: 0 };
+    setActiveIndex(initialIndex);
     setIsOpen(true);
-    setActiveIndex(index);
-    window.requestAnimationFrame(() => optionRefs.current[index]?.focus());
   }
 
   function selectAt(index: number) {
@@ -82,7 +88,7 @@ export function SelectMenu<T extends string>({
       return;
     }
 
-    onChange(option.value);
+    if (option.value !== value) onChange(option.value);
     setIsOpen(false);
     buttonRef.current?.focus();
   }
@@ -97,10 +103,10 @@ export function SelectMenu<T extends string>({
   function handleButtonKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      openAt(selectedIndex);
+      openMenu();
     } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
-      openAt(selectedIndex);
+      if (!event.repeat) openMenu();
     } else if (event.key === "Escape") {
       setIsOpen(false);
     }
@@ -121,11 +127,29 @@ export function SelectMenu<T extends string>({
       moveFocus(options.length - 1);
     } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
-      selectAt(index);
+      if (!event.repeat) selectAt(index);
     } else if (event.key === "Escape") {
       event.preventDefault();
       setIsOpen(false);
       buttonRef.current?.focus();
+    } else if (
+      event.key.length === 1 &&
+      !event.altKey && !event.ctrlKey && !event.metaKey && !event.nativeEvent.isComposing
+    ) {
+      const time = Date.now();
+      const char = event.key.toLocaleLowerCase();
+      const text = (time - typeahead.current.time < 500 ? typeahead.current.text : "") + char;
+      typeahead.current = { text, time };
+      const query = [...text].every((letter) => letter === char) ? char : text;
+      const start = query.length === 1 ? 1 : 0;
+      for (let offset = start; offset < options.length + start; offset++) {
+        const match = (index + offset) % options.length;
+        if (options[match].label.toLocaleLowerCase().startsWith(query)) {
+          event.preventDefault();
+          moveFocus(match);
+          break;
+        }
+      }
     } else if (event.key === "Tab" && event.shiftKey) {
       event.preventDefault();
       setIsOpen(false);
@@ -143,31 +167,29 @@ export function SelectMenu<T extends string>({
     >
       <button
         aria-controls={isOpen ? listboxId : undefined}
+        aria-describedby={ariaLabel ? valueId : undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
         className={`inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-control-border bg-surface px-3 text-left text-tool-text transition-colors enabled:hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:h-10"}`}
         disabled={options.length === 0}
         id={triggerId}
-        onClick={() => {
-          setActiveIndex(selectedIndex);
-          setIsOpen((current) => !current);
-        }}
+        onClick={() => isOpen ? setIsOpen(false) : openMenu()}
         onKeyDown={handleButtonKeyDown}
         ref={buttonRef}
         type="button"
       >
-        <span className="block min-w-0 flex-1 truncate">{selectedOption?.label ?? "Select"}</span>
+        <span className="block min-w-0 flex-1 truncate" id={valueId}>{selectedOption?.label ?? "Select"}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-slate-500 disclosure-chevron ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
       {isOpen ? (
         <div
           aria-labelledby={triggerId}
-          className="absolute left-0 top-full z-popover mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-surface py-1.5 shadow-popover"
+          className="popover-enter absolute start-0 top-full z-popover mt-2 max-h-72 w-full overflow-y-auto overscroll-contain rounded-lg border border-slate-200 bg-surface py-1.5 shadow-popover"
           id={listboxId}
           role="listbox"
         >

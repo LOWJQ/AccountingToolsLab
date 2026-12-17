@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import type {
   InvoicePdfGenerationResult,
   InvoicePdfParams
@@ -10,6 +10,7 @@ import { downloadBlob } from "@/lib/utils/download-blob";
 import { openInvoicePdfPreview } from "@/lib/invoice/invoice-pdf-preview";
 
 type UseInvoicePdfInput = {
+  editorRef: RefObject<HTMLDivElement>;
   invoiceNumber: string;
   pdfParams: Omit<InvoicePdfParams, "output" | "previewItems">;
   saveUsedInvoiceNumber: (invoiceNumber: string) => void;
@@ -38,6 +39,7 @@ function getPdfWarningMessage(result: InvoicePdfGenerationResult): string {
 }
 
 export function useInvoicePdf({
+  editorRef,
   invoiceNumber,
   pdfParams,
   saveUsedInvoiceNumber
@@ -51,6 +53,8 @@ export function useInvoicePdf({
   } | null>(null);
   const previewTabsRef = useRef<Array<{ tab: Window; url: string }>>([]);
   const generatingRef = useRef(false);
+  const downloadPosition = useRef<number | null>(null);
+  const restorePosition = useRef<number | null>(null);
   const [hasOpenPreviews, setHasOpenPreviews] = useState(false);
 
   useEffect(() => {
@@ -73,6 +77,20 @@ export function useInvoicePdf({
     };
   }, []);
 
+  useEffect(() => {
+    const top = restorePosition.current;
+    if (pdfStage !== "closed" || top === null) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      restorePosition.current = null;
+      const downloadButtons = editorRef.current?.querySelectorAll<HTMLButtonElement>("[data-editor-download]") ?? [];
+      const downloadButton = Array.from(downloadButtons).find((button) => button.getClientRects().length > 0);
+      window.scrollTo({ top, behavior: "auto" });
+      downloadButton?.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [editorRef, pdfStage]);
+
   const buildPreviewItems = useCallback(
     () =>
       calculateInvoiceLineItems(pdfParams.invoiceData.items).map((item, index) => ({
@@ -91,6 +109,7 @@ export function useInvoicePdf({
   const createInvoicePdf = useCallback(async (action: "preview" | "download") => {
     if (generatingRef.current) return;
     generatingRef.current = true;
+    if (action === "download") downloadPosition.current = window.scrollY;
     setIsGeneratingPdf(true);
     setPdfStatus(null);
     try {
@@ -152,10 +171,18 @@ export function useInvoicePdf({
   const downloadInvoicePdf = useCallback(() => createInvoicePdf("download"), [createInvoicePdf]);
 
   const returnToEditor = useCallback(() => {
+    downloadPosition.current = null;
+    restorePosition.current = null;
     setPdfStage("closed");
     setCompletedPdf(null);
     setPdfStatus(null);
   }, []);
+
+  const editCompletedPdf = useCallback(() => {
+    const top = downloadPosition.current;
+    returnToEditor();
+    restorePosition.current = top;
+  }, [returnToEditor]);
 
   const downloadCompletedPdf = useCallback(() => {
     if (completedPdf) downloadBlob(completedPdf.blob, completedPdf.fileName);
@@ -171,6 +198,7 @@ export function useInvoicePdf({
     completedPdf,
     downloadCompletedPdf,
     downloadInvoicePdf,
+    editCompletedPdf,
     isGeneratingPdf,
     pdfStage,
     pdfStatus,

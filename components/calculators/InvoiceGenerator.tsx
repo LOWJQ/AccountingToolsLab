@@ -419,7 +419,7 @@ export function InvoiceGenerator({ onCompletionChange }: { onCompletionChange?: 
   function scrollInvoiceGeneratorToTop() {
     window.requestAnimationFrame(() => {
       invoiceGeneratorTopRef.current?.scrollIntoView({
-        behavior: "smooth",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         block: "start"
       });
     });
@@ -491,11 +491,13 @@ export function InvoiceGenerator({ onCompletionChange }: { onCompletionChange?: 
     completedPdf,
     downloadCompletedPdf,
     downloadInvoicePdf,
+    editCompletedPdf,
     isGeneratingPdf,
     pdfStage,
     pdfStatus,
     prepareInvoicePdf
   } = useInvoicePdf({
+    editorRef: invoiceGeneratorTopRef,
     invoiceNumber,
     pdfParams,
     saveUsedInvoiceNumber
@@ -538,7 +540,7 @@ export function InvoiceGenerator({ onCompletionChange }: { onCompletionChange?: 
             autosaveError={autosaveError}
             pdfStatus={pdfStatus}
             onDownload={downloadCompletedPdf}
-            onEdit={() => { returnToEditor(); scrollInvoiceGeneratorToTop(); }}
+            onEdit={editCompletedPdf}
             onNewInvoice={startNewInvoice}
             onHistory={openHistory}
           />

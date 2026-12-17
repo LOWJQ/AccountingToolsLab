@@ -64,9 +64,9 @@ export function ImportFilePanel({ source, state, currency, onFile, onSheet, onCh
             {table.records.slice(0, 3).map(record => {
               const transaction = preview?.transactions.find(row => row.line === record.line);
               const invalid = preview?.invalid.find(row => row.line === record.line);
-              return <li className="grid min-w-0 gap-1 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-3" key={record.line}>
-                <div className="min-w-0"><p className="break-words text-slate-900">{record.cells[mapping.description] || record.cells[mapping.reference] || `source row ${record.line}`}</p><p className="mt-1 text-xs text-slate-500">{transaction?.date || record.cells[mapping.date] || "Date column not selected"}</p></div>
-                <div className="min-w-0 sm:text-right"><p className="break-words font-medium tabular-nums text-slate-900">{transaction ? format(Math.abs(transaction.cents)) : "—"}</p>{transaction ? <p className="mt-1 text-xs text-slate-500">{transaction.cents >= 0 ? "Money in" : "Money out"}</p> : null}</div>
+              return <li className="grid min-w-0 gap-1 py-3 text-sm sm:grid-cols-[minmax(0,1fr)_fit-content(45%)] sm:gap-x-3" key={record.line}>
+                <div className="min-w-0"><p className="break-words text-slate-900">{record.cells[mapping.description] || record.cells[mapping.reference] || `source row ${record.line}`}</p><p className="mt-1 text-xs text-slate-500 [overflow-wrap:anywhere]">{transaction?.date || record.cells[mapping.date] || "Date column not selected"}</p></div>
+                <div className="min-w-0 sm:text-right"><p className="font-medium tabular-nums text-slate-900 [overflow-wrap:anywhere]">{transaction ? format(Math.abs(transaction.cents)) : "—"}</p>{transaction ? <p className="mt-1 text-xs text-slate-500">{transaction.cents >= 0 ? "Money in" : "Money out"}</p> : null}</div>
                 {invalid ? <p className="mt-1 text-xs leading-5 text-slate-600 sm:col-span-2">Line {record.line}: {invalid.reason} Check the columns below.</p> : null}
               </li>;
             })}

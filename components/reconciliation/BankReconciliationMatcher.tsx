@@ -216,6 +216,7 @@ export function BankReconciliationMatcher({ onStageChange }: { onStageChange?: (
     {stage === "files" ? <>
       {result ? <button className={`${toolButtonClass} mb-5`} disabled={busy} onClick={() => setStage("review")} type="button">{stale ? "View previous results" : "Back to results"}</button> : null}
       <div className="border-y border-slate-200 bg-white sm:rounded-lg sm:border">
+        <h2 className="sr-only">Choose files</h2>
         <fieldset className="min-w-0" disabled={busy}>
           <legend className="sr-only">Choose files and matching settings</legend>
           <div className="grid min-w-0 lg:grid-cols-2">
@@ -247,7 +248,7 @@ export function BankReconciliationMatcher({ onStageChange }: { onStageChange?: (
           </div>
         </fieldset>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 py-4 sm:px-6 lg:px-8">
-          <p className="max-w-xl text-xs leading-5 text-slate-500">{busy ? "Comparing locally. Your transaction data is not uploaded." : "Check dates and money direction in the previews, then compare."}</p>
+          <p className="max-w-xl text-xs leading-5 text-slate-500" role="status">{busy ? "Comparing locally. Your transaction data is not uploaded." : "Check dates and money direction in the previews, then compare."}</p>
           <div className="flex flex-wrap gap-3">{busy ? <button className={toolButtonClass} onClick={() => { version.current++; cancel(); setBusy(false); setError("Comparison cancelled. Your selected files are still available."); }} type="button">Cancel</button> : null}<button className={reconciliationPrimaryButton} disabled={busy || bank.loading || ledger.loading} onClick={() => unsaved ? setConfirm("compare") : compare()} type="button">{busy ? "Comparing…" : "Compare transactions"}<ArrowRight aria-hidden="true" className="h-4 w-4" /></button></div>
         </div>
       </div>

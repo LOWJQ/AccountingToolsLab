@@ -109,7 +109,7 @@ export default function PrivacyPolicyPage() {
         ]}
       />
 
-      <main className="bg-white">
+      <main id="main-content" tabIndex={-1} className="bg-white">
         <section className="w-full bg-white">
           <Container className="gap-0 pb-0 pt-12 sm:pb-0 sm:pt-16">
             <nav aria-label="Breadcrumb" className="mb-10 text-sm text-slate-500">

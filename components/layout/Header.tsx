@@ -41,7 +41,10 @@ type CurrencySearchModule = typeof import("@/lib/currency-search");
 let currencySearchPromise: Promise<CurrencySearchModule> | null = null;
 
 function loadCurrencySearch(): Promise<CurrencySearchModule> {
-  currencySearchPromise ??= import("@/lib/currency-search");
+  currencySearchPromise ??= import("@/lib/currency-search").catch((error) => {
+    currencySearchPromise = null;
+    throw error;
+  });
 
   return currencySearchPromise;
 }
@@ -51,31 +54,34 @@ function CurrencySelector() {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [currencySearch, setCurrencySearch] = useState<CurrencySearchModule | null>(null);
+  const [currencyLoadFailed, setCurrencyLoadFailed] = useState(false);
+  const currencyLoadPending = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const listboxId = useId();
   const searchInputId = useId();
+  const currentCurrencyId = useId();
   const { currency, setCurrency } = useCurrency();
   const selectedLabel = getCompactCurrencyLabel(currency);
   const filteredCurrencies = useMemo<CurrencyOption[]>(
     () => currencySearch?.searchCurrencies(searchQuery) ?? [],
     [currencySearch, searchQuery]
   );
-  const isLoadingCurrencies = currencySearch === null;
   const selectedIndex = Math.max(filteredCurrencies.findIndex((option) => option.code === currency), 0);
   const activeCurrency = filteredCurrencies[activeIndex];
   const activeOptionId = activeCurrency ? `${listboxId}-${activeCurrency.code}` : undefined;
 
   const prefetchCurrencySearch = useCallback(() => {
-    if (currencySearch) {
-      return;
-    }
+    if (currencySearch || currencyLoadPending.current) return;
 
-    void loadCurrencySearch().then((currencyModule) => {
-      setCurrencySearch(() => currencyModule);
-    });
+    currencyLoadPending.current = true;
+    setCurrencyLoadFailed(false);
+    void loadCurrencySearch()
+      .then((currencyModule) => setCurrencySearch(() => currencyModule))
+      .catch(() => setCurrencyLoadFailed(true))
+      .finally(() => { currencyLoadPending.current = false; });
   }, [currencySearch]);
 
   function openSelector(index = selectedIndex) {
@@ -146,6 +152,7 @@ function CurrencySelector() {
   }, [currency, filteredCurrencies]);
 
   function handleButtonKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (event.repeat) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       openSelector(isOpen ? Math.min(activeIndex + 1, filteredCurrencies.length - 1) : selectedIndex);
@@ -161,30 +168,23 @@ function CurrencySelector() {
     } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       openSelector(isOpen ? activeIndex : selectedIndex);
-    } else if (event.key === "Escape") {
+    } else if (event.key === "Escape" && isOpen) {
       event.preventDefault();
       closeSelector();
     }
   }
 
   function handleSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       moveActiveOption(activeIndex + 1);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       moveActiveOption(activeIndex - 1);
-    } else if (event.key === "Home") {
+    } else if (event.key === "Enter") {
       event.preventDefault();
-      moveActiveOption(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      moveActiveOption(filteredCurrencies.length - 1);
-    } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
-      if (event.key !== " " || searchQuery.trim() === "") {
-        event.preventDefault();
-        selectCurrency(activeIndex);
-      }
+      if (!event.repeat) selectCurrency(activeIndex);
     } else if (event.key === "Escape") {
       event.preventDefault();
       setSearchQuery("");
@@ -193,9 +193,15 @@ function CurrencySelector() {
   }
 
   return (
-    <div className="relative inline-flex" ref={rootRef}>
+    <div className="relative inline-flex" onBlur={(event) => {
+      if (isOpen && !event.currentTarget.contains(event.relatedTarget)) {
+        setSearchQuery("");
+        closeSelector({ returnFocus: false });
+      }
+    }} ref={rootRef}>
       <button
         aria-controls={isOpen ? listboxId : undefined}
+        aria-describedby={currentCurrencyId}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label="Select currency"
@@ -214,15 +220,15 @@ function CurrencySelector() {
         ref={buttonRef}
         type="button"
       >
-        <span className="whitespace-nowrap">{selectedLabel}</span>
+        <span className="whitespace-nowrap" id={currentCurrencyId}>{selectedLabel}</span>
         <ChevronDown
           aria-hidden="true"
-          className={`h-4 w-4 text-stone-500 transition-transform motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 text-stone-500 disclosure-chevron ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
       {isOpen ? (
-        <div className="absolute right-0 top-full z-40 mt-2 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-lg border border-stone-200 bg-surface shadow-popover sm:left-auto sm:right-0">
+        <div className="popover-enter header-currency-panel absolute end-0 top-full z-header-currency mt-2 overflow-hidden rounded-lg border border-stone-200 bg-surface shadow-popover">
           <div className="border-b border-stone-100 p-3">
             <label className="relative block" htmlFor={searchInputId}>
               <Search
@@ -231,8 +237,9 @@ function CurrencySelector() {
               />
               <input
                 aria-activedescendant={activeOptionId}
+                aria-autocomplete="list"
                 aria-controls={listboxId}
-                aria-expanded={isOpen}
+                aria-expanded={filteredCurrencies.length > 0}
                 aria-label="Search currencies"
                 autoComplete="off"
                 className="h-11 w-full rounded-md border border-control-border bg-surface py-2 pl-9 pr-3 text-base text-stone-800 outline-none transition-colors placeholder:text-slate-500 focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none md:h-10 sm:text-sm"
@@ -250,9 +257,8 @@ function CurrencySelector() {
             </label>
           </div>
 
-          <div className="max-h-[min(20rem,calc(100dvh-13rem))] overflow-y-auto overscroll-contain py-1.5 md:max-h-80" id={listboxId} role="listbox">
-            {filteredCurrencies.length > 0 ? (
-              filteredCurrencies.map((option, index) => {
+          <div aria-label="Currencies" className="header-currency-options overflow-y-auto overscroll-contain py-1.5" hidden={filteredCurrencies.length === 0} id={listboxId} role="listbox" tabIndex={-1}>
+            {filteredCurrencies.map((option, index) => {
                 const isActive = activeIndex === index;
                 const isSelected = option.code === currency;
                 const optionId = `${listboxId}-${option.code}`;
@@ -260,13 +266,13 @@ function CurrencySelector() {
                 return (
                   <button
                     aria-selected={isSelected}
-                    className={`grid w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left text-sm transition ${
+                    className={`grid min-h-11 w-full grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-left text-sm transition-colors ${
                       isSelected
                         ? "bg-slate-50 text-slate-800"
                         : isActive
                           ? "bg-stone-50 text-stone-950"
                           : "text-stone-700 hover:bg-stone-50 hover:text-stone-950"
-                    }`}
+                    } ${isActive ? "outline outline-2 -outline-offset-2 outline-focus" : ""}`}
                     id={optionId}
                     key={option.code}
                     onClick={() => {
@@ -293,12 +299,18 @@ function CurrencySelector() {
                     {isSelected ? <Check aria-hidden="true" className="h-4 w-4 text-slate-700" /> : null}
                   </button>
                 );
-              })
-            ) : (
-              <p className="px-3 py-6 text-center text-sm font-medium text-stone-500">
-                {isLoadingCurrencies ? "Loading currencies..." : "No currencies found."}
-              </p>
-            )}
+            })}
+          </div>
+          <div className={filteredCurrencies.length === 0 ? "px-3 py-5 text-center text-sm text-stone-600" : "sr-only"}>
+            <p role="status">
+              {currencyLoadFailed ? "Could not load currencies." : !currencySearch ? "Loading currencies…" : filteredCurrencies.length === 0 ? "No currencies found." : ""}
+            </p>
+            {currencyLoadFailed ? (
+              <button className="mt-2 min-h-11 rounded-md px-3 font-semibold text-stone-950 underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus" onClick={() => {
+                searchInputRef.current?.focus({ preventScroll: true });
+                prefetchCurrencySearch();
+              }} type="button">Retry currency search</button>
+            ) : null}
           </div>
         </div>
       ) : null}
@@ -307,21 +319,23 @@ function CurrencySelector() {
 }
 
 function MegaMenuPanel({
+  id,
   menu,
   onNavigate,
   panelRef,
   surfaceRef
 }: {
+  id: string;
   menu: NavigationMenu;
   onNavigate: () => void;
   panelRef: RefObject<HTMLDivElement>;
   surfaceRef: RefObject<HTMLDivElement>;
 }) {
   return (
-    <div className="absolute inset-x-0 top-full z-30 pt-1" ref={panelRef}>
-      <div className="mx-auto max-w-[1400px] px-3 sm:px-5 lg:px-6">
+    <div className="absolute inset-x-0 top-full z-header-menu pt-1" id={id} ref={panelRef}>
+      <div className="page-frame">
         <div
-          className="overflow-hidden border border-stone-200 bg-white shadow-popover"
+          className="popover-enter header-menu-scroll border border-stone-200 bg-white shadow-popover [--menu-offset:0.25rem]"
           ref={surfaceRef}
         >
           <div className="grid lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -335,16 +349,16 @@ function MegaMenuPanel({
               <p className="mt-3 text-sm leading-6 text-stone-600">{menu.summary}</p>
             </div>
 
-            <div className="max-h-[calc(100vh-6rem)] overflow-y-auto overscroll-contain p-5 sm:p-6 lg:p-8">
+            <div className="min-w-0 p-5 sm:p-6 lg:p-8">
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {menu.items.map((item) => (
                   <Link
-                    className="group rounded-2xl border border-transparent p-4 transition hover:border-stone-200 hover:bg-stone-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                    className="group rounded-2xl border border-transparent p-4 transition-colors hover:border-stone-200 hover:bg-stone-50 focus:outline-none focus:ring-4 focus:ring-slate-100"
                     href={item.href}
                     key={item.href}
                     onClick={onNavigate}
                   >
-                    <p className="text-sm font-semibold text-stone-950 transition group-hover:text-teal-700">
+                    <p className="text-sm font-semibold text-stone-950 transition-colors group-hover:text-teal-700">
                       {item.label}
                     </p>
                     <p className="mt-1 text-sm leading-6 text-stone-500">{item.description}</p>
@@ -354,7 +368,7 @@ function MegaMenuPanel({
 
               <div className="mt-4 border-t border-stone-100 pt-4">
                 <Link
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 transition hover:text-teal-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
+                  className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 transition-colors hover:text-teal-800 focus:outline-none focus:ring-4 focus:ring-slate-100"
                   href={menu.viewAllHref}
                   onClick={onNavigate}
                 >
@@ -382,6 +396,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
   const toolsButtonRef = useRef<HTMLButtonElement>(null);
   const guidesButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
+  const desktopMenuId = useId();
   const mobileMenuId = useId();
 
   function closeAllMenus() {
@@ -390,8 +405,20 @@ export function Header({ menus }: { menus: NavigationMenus }) {
     setMobileExpandedSection(null);
   }
 
-  function openDesktopMenu(menu: DesktopMenuKey) {
+  function openDesktopMenu(menu: DesktopMenuKey, focusFirstLink = false) {
     setDesktopMenu(menu);
+    if (focusFirstLink) {
+      window.requestAnimationFrame(() => {
+        desktopMenuSurfaceRef.current?.querySelector("a")?.focus({ preventScroll: true });
+      });
+    }
+  }
+
+  function handleDesktopMenuKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>, menu: DesktopMenuKey) {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      openDesktopMenu(menu, true);
+    }
   }
 
   useEffect(() => {
@@ -418,9 +445,12 @@ export function Header({ menus }: { menus: NavigationMenus }) {
     }
 
     function handleKeyDown(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        const desktopTrigger = desktopMenu === "tools" ? toolsButtonRef : guidesButtonRef;
+        const restoreDesktopFocus = desktopMenu && desktopNavRef.current?.contains(document.activeElement);
         closeAllMenus();
         if (isMobileMenuOpen) mobileMenuButtonRef.current?.focus();
+        else if (restoreDesktopFocus) desktopTrigger.current?.focus();
       }
     }
 
@@ -445,6 +475,12 @@ export function Header({ menus }: { menus: NavigationMenus }) {
         : guidesButtonRef.current?.contains(target)
           ? "guides"
           : null;
+      if (targetMenu) {
+        if (targetMenu !== desktopMenu) setDesktopMenu(targetMenu);
+        return;
+      }
+      if (desktopMenuSurfaceRef.current?.contains(target)) return;
+
       const activeButtonRect = activeButton?.getBoundingClientRect();
       const surfaceRect = desktopMenuSurfaceRef.current?.getBoundingClientRect();
       const bridgeTop = Math.min(
@@ -459,20 +495,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
         event.clientY >= bridgeTop &&
         event.clientY <= surfaceRect.top + 12;
 
-      if (targetMenu) {
-        setDesktopMenu(targetMenu);
-        return;
-      }
-
-      if (
-        activeButton?.contains(target) ||
-        desktopMenuSurfaceRef.current?.contains(target) ||
-        isBetweenActiveButtonAndPanel
-      ) {
-        return;
-      }
-
-      setDesktopMenu(null);
+      if (!isBetweenActiveButtonAndPanel) setDesktopMenu(null);
     }
 
     document.addEventListener("pointermove", handlePointerMove);
@@ -504,9 +527,10 @@ export function Header({ menus }: { menus: NavigationMenus }) {
     const header: HTMLElement = element;
 
     const desktopQuery = window.matchMedia("(min-width: 768px)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frameId = 0;
     let headerOffset = 0;
-    let headerHeight = header.offsetHeight;
+    let headerHeight = header.getBoundingClientRect().height;
     let previousScrollY = window.scrollY;
     let lastOffset: number | undefined;
     let lastHeight: number | undefined;
@@ -517,9 +541,10 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       if (headerOffset === lastOffset && headerHeight === lastHeight) return;
       lastOffset = headerOffset;
       lastHeight = headerHeight;
-      const visibilityProgress = headerHeight > 0 ? 1 - headerOffset / headerHeight : 1;
+      if (lastHeight !== headerHeight) {
+        document.documentElement.style.setProperty("--site-header-height", `${headerHeight}px`);
+      }
       header.style.setProperty("--header-offset", `${headerOffset}px`);
-      header.style.setProperty("--header-visibility", `${visibilityProgress}`);
       document.documentElement.style.setProperty(
         "--site-header-visible-height",
         `${nextVisibleHeight}px`
@@ -532,7 +557,8 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       const currentScrollY = Math.max(0, window.scrollY);
       const scrollDelta = currentScrollY - previousScrollY;
       previousScrollY = currentScrollY;
-      applyHeaderOffset(currentScrollY === 0 ? 0 : headerOffset + scrollDelta);
+      const hasKeyboardFocus = header.contains(document.activeElement) && document.activeElement?.matches(":focus-visible");
+      applyHeaderOffset(currentScrollY === 0 || hasKeyboardFocus ? 0 : headerOffset + scrollDelta);
     }
 
     function handleScroll() {
@@ -544,13 +570,20 @@ export function Header({ menus }: { menus: NavigationMenus }) {
     }
 
     function syncScrollMode() {
-      // The mobile header stays pinned, so it needs no scroll listener.
       window.removeEventListener("scroll", handleScroll);
       if (frameId) window.cancelAnimationFrame(frameId);
       frameId = 0;
       previousScrollY = Math.max(0, window.scrollY);
       applyHeaderOffset(0);
-      if (desktopQuery.matches) window.addEventListener("scroll", handleScroll, { passive: true });
+      if (desktopQuery.matches && !reducedMotion.matches) {
+        window.addEventListener("scroll", handleScroll, { passive: true });
+      }
+    }
+
+    function revealOnKeyboardFocus(event: FocusEvent) {
+      if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) {
+        applyHeaderOffset(0);
+      }
     }
 
     function handleBreakpointChange() {
@@ -560,25 +593,29 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       syncScrollMode();
     }
 
-    const heightObserver = new ResizeObserver(() => {
-      headerHeight = header.offsetHeight;
+    const heightObserver = new ResizeObserver(([entry]) => {
+      headerHeight = entry.borderBoxSize?.[0]?.blockSize ?? header.offsetHeight;
       applyHeaderOffset(headerOffset);
     });
     heightObserver.observe(header, { box: "border-box" });
     desktopQuery.addEventListener("change", handleBreakpointChange);
+    reducedMotion.addEventListener("change", syncScrollMode);
+    header.addEventListener("focusin", revealOnKeyboardFocus);
     syncScrollMode();
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
       desktopQuery.removeEventListener("change", handleBreakpointChange);
+      reducedMotion.removeEventListener("change", syncScrollMode);
+      header.removeEventListener("focusin", revealOnKeyboardFocus);
       heightObserver.disconnect();
       if (frameId) {
         window.cancelAnimationFrame(frameId);
       }
 
       header.style.removeProperty("--header-offset");
-      header.style.removeProperty("--header-visibility");
       document.documentElement.style.removeProperty("--site-header-visible-height");
+      document.documentElement.style.removeProperty("--site-header-height");
     };
   }, []);
 
@@ -595,26 +632,26 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       {desktopMenu ? (
         <button
           aria-label="Close navigation menu"
-          className="fixed inset-x-0 bottom-0 top-16 z-popover hidden cursor-default bg-slate-950/20 md:block"
+          className="fixed inset-x-0 bottom-0 top-[var(--site-header-height)] z-popover hidden cursor-default bg-slate-950/20 md:block"
           onClick={() => setDesktopMenu(null)}
           ref={desktopMenuOverlayRef}
+          tabIndex={-1}
           type="button"
         />
       ) : null}
 
       <header
-        className="site-header sticky top-0 z-header border-b border-stone-200 bg-surface transition-[transform,opacity] duration-sticky-ui ease-out will-change-transform motion-reduce:transition-none"
+        className="site-header sticky top-0 z-header border-b border-stone-200 bg-surface"
         ref={headerRef}
         style={{
-          opacity: "var(--header-visibility, 1)",
           transform: "translateY(calc(-1 * var(--header-offset, 0px)))"
         }}
       >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-3 px-4 sm:gap-4 sm:px-5 lg:px-6">
-        <Link className="flex shrink-0 items-center" href="/" aria-label="AccountingToolsLab home">
+      <div className="page-frame flex h-16 min-w-0 items-center gap-3 sm:gap-4">
+        <Link className="flex min-w-0 items-center md:shrink-0" href="/" aria-label="AccountingToolsLab home">
           <Image
             alt="AccountingToolsLab"
-            className="h-auto w-[170px] sm:w-[220px]"
+            className="h-auto w-[170px] max-w-full sm:w-[220px]"
             height={52}
             priority
             src="/logo-optimized.png"
@@ -627,17 +664,17 @@ export function Header({ menus }: { menus: NavigationMenus }) {
           onBlurCapture={handleDesktopBlur}
           ref={desktopNavRef}
         >
-          <nav className="flex items-center justify-center gap-2 text-sm font-medium text-stone-600">
+          <nav aria-label="Primary navigation" className="flex items-center justify-center gap-2 text-sm font-medium text-stone-600">
             <button
+              aria-controls={desktopMenu === "tools" ? desktopMenuId : undefined}
               aria-expanded={desktopMenu === "tools"}
-              aria-haspopup="dialog"
               className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
                 desktopMenu === "tools"
                   ? "bg-stone-100 text-stone-950"
                   : "hover:bg-stone-50 hover:text-stone-950"
               }`}
-              onClick={() => openDesktopMenu("tools")}
-              onFocus={() => openDesktopMenu("tools")}
+              onClick={(event) => openDesktopMenu("tools", event.detail === 0)}
+              onKeyDown={(event) => handleDesktopMenuKeyDown(event, "tools")}
               onMouseEnter={() => openDesktopMenu("tools")}
               ref={toolsButtonRef}
               type="button"
@@ -645,20 +682,20 @@ export function Header({ menus }: { menus: NavigationMenus }) {
               <span>Tools</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 transition-transform motion-reduce:transition-none ${desktopMenu === "tools" ? "rotate-180" : ""}`}
+                className={`h-4 w-4 disclosure-chevron ${desktopMenu === "tools" ? "rotate-180" : ""}`}
               />
             </button>
 
             <button
+              aria-controls={desktopMenu === "guides" ? desktopMenuId : undefined}
               aria-expanded={desktopMenu === "guides"}
-              aria-haspopup="dialog"
               className={`inline-flex h-10 items-center gap-1 rounded-full px-4 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${
                 desktopMenu === "guides"
                   ? "bg-stone-100 text-stone-950"
                   : "hover:bg-stone-50 hover:text-stone-950"
               }`}
-              onClick={() => openDesktopMenu("guides")}
-              onFocus={() => openDesktopMenu("guides")}
+              onClick={(event) => openDesktopMenu("guides", event.detail === 0)}
+              onKeyDown={(event) => handleDesktopMenuKeyDown(event, "guides")}
               onMouseEnter={() => openDesktopMenu("guides")}
               ref={guidesButtonRef}
               type="button"
@@ -666,7 +703,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
               <span>Guides</span>
               <ChevronDown
                 aria-hidden="true"
-                className={`h-4 w-4 transition-transform motion-reduce:transition-none ${desktopMenu === "guides" ? "rotate-180" : ""}`}
+                className={`h-4 w-4 disclosure-chevron ${desktopMenu === "guides" ? "rotate-180" : ""}`}
               />
             </button>
 
@@ -681,6 +718,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
 
           {desktopMenu ? (
             <MegaMenuPanel
+              id={desktopMenuId}
               menu={menus[desktopMenu]}
               onNavigate={() => setDesktopMenu(null)}
               panelRef={desktopMenuPanelRef}
@@ -698,7 +736,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
             aria-expanded={isMobileMenuOpen}
             aria-controls={isMobileMenuOpen ? mobileMenuId : undefined}
             aria-label={isMobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 md:hidden"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50 hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-500 md:hidden"
             onClick={() => {
               setIsMobileMenuOpen((current) => !current);
               setDesktopMenu(null);
@@ -713,7 +751,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       </div>
 
       {isMobileMenuOpen ? (
-        <nav aria-label="Mobile navigation" id={mobileMenuId} className="absolute inset-x-0 top-16 z-20 max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-stone-200 bg-white px-4 pb-4 shadow-popover md:hidden">
+        <nav aria-label="Mobile navigation" id={mobileMenuId} className="popover-enter header-menu-scroll page-gutters absolute inset-x-0 top-full z-header-menu border-b border-stone-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom,0px))] shadow-popover md:hidden">
           <div className="flex flex-col text-base text-stone-600">
             <div className="flex min-h-16 items-center justify-between gap-3 border-b border-stone-200 py-3">
               <span className="text-sm font-medium text-stone-600">Currency</span>
@@ -742,7 +780,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
                     </span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`h-4 w-4 text-stone-500 transition-transform motion-reduce:transition-none ${isExpanded ? "rotate-180" : ""}`}
+                      className={`h-4 w-4 text-stone-500 disclosure-chevron ${isExpanded ? "rotate-180" : ""}`}
                     />
                   </button>
 
@@ -751,7 +789,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
                       <Link className="flex min-h-11 items-center rounded px-3 text-sm font-semibold text-teal-700 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700" href={menu.viewAllHref} onClick={() => closeAllMenus()}>{menu.viewAllLabel}<ChevronRight aria-hidden="true" className="ml-auto h-4 w-4" /></Link>
                       {menu.items.map((item) => (
                         <Link
-                          className="flex min-h-11 items-center rounded px-3 py-2 text-sm transition hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
+                          className="flex min-h-11 items-center rounded px-3 py-2 text-sm transition-colors hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
                           href={item.href}
                           key={item.href}
                           onClick={() => closeAllMenus()}
@@ -766,7 +804,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
             })}
 
             <Link
-              className="flex min-h-12 items-center py-4 text-base font-semibold text-stone-900 transition hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
+              className="flex min-h-12 items-center py-4 text-base font-semibold text-stone-900 transition-colors hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-slate-500"
               href="/about"
               onClick={() => closeAllMenus()}
             >

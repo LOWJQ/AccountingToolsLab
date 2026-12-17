@@ -1,14 +1,14 @@
 "use client";
 
 import { Check, Copy, Printer, RefreshCcw } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import styles from "./SstResultActions.module.css";
 
 const estimateNote =
   "Estimate only. Confirm the applicable SST category and rate with current MySST/RMCD guidance before invoicing or filing.";
 const buttonClassName =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none";
 
 export function SstResultActions({
   isComplete = true,
@@ -24,6 +24,8 @@ export function SstResultActions({
   sections?: Array<{ title: string; rows: Array<[string, string]> }>;
 }) {
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const copying = useRef(false);
+  const [isCopying, setIsCopying] = useState(false);
   const [copyFeedback, setCopyFeedback] = useState<{
     text: string;
     status: "copied" | "error";
@@ -48,15 +50,22 @@ export function SstResultActions({
   }, []);
 
   async function copyResult() {
+    if (copying.current) return;
     if (!isComplete) {
       onInvalidExport?.();
       return;
     }
+    copying.current = true;
+    setIsCopying(true);
+    setCopyFeedback(null);
     try {
       await navigator.clipboard.writeText(resultText);
       setCopyFeedback({ text: resultText, status: "copied" });
     } catch {
       setCopyFeedback({ text: resultText, status: "error" });
+    } finally {
+      copying.current = false;
+      setIsCopying(false);
     }
   }
 
@@ -76,13 +85,13 @@ export function SstResultActions({
   return (
     <div className="mt-6 border-t border-slate-200 pt-4">
       <div className="flex flex-wrap items-center gap-2">
-        <button className={buttonClassName} onClick={copyResult} type="button">
+        <button aria-disabled={isCopying || undefined} className={`${buttonClassName} aria-disabled:opacity-60`} onClick={copyResult} type="button">
           {copyStatus === "copied" ? (
             <Check aria-hidden="true" className="h-4 w-4" />
           ) : (
             <Copy aria-hidden="true" className="h-4 w-4" />
           )}
-          {copyStatus === "copied" ? "Copied" : "Copy result"}
+          {isCopying ? "Copying…" : copyStatus === "copied" ? "Copied" : "Copy result"}
         </button>
         <button
           className={buttonClassName}
@@ -108,7 +117,7 @@ export function SstResultActions({
       {copyStatus === "error" ? (
         <textarea
           aria-label="SST result to copy manually"
-          className="mt-2 w-full rounded-lg border border-slate-300 p-3 text-sm focus:outline-none focus:ring-4 focus:ring-slate-100"
+          className="mt-2 w-full rounded-lg border border-control-border p-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:text-sm"
           onFocus={(event) => event.currentTarget.select()}
           readOnly
           rows={sections.length > 0 ? 16 : 11}

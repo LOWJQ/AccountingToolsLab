@@ -166,11 +166,11 @@ export default function EInvoiceCodeLookupMalaysiaPage() {
         <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
           MSIC codes and classification codes are not the same
         </h2>
-        <div className="mt-5 overflow-x-auto">
+        <div aria-label="Classification and MSIC code comparison" className="mt-5 overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" role="region" tabIndex={0}>
           <table className="w-full min-w-[640px] overflow-hidden rounded-lg border border-slate-200 text-base leading-7">
             <thead className="bg-slate-50">
               <tr>
-                <th className="px-4 py-3 text-left font-semibold text-black" scope="col" />
+                <th className="px-4 py-3 text-left font-semibold text-black" scope="col">Comparison</th>
                 <th className="px-4 py-3 text-left font-semibold text-black" scope="col">
                   MSIC code
                 </th>

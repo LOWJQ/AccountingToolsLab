@@ -33,7 +33,7 @@ export function FAQSection({
               <span>{faq.question}</span>
               <ChevronDown
                 aria-hidden="true"
-                className="h-4 w-4 shrink-0 text-stone-500 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                className="h-4 w-4 shrink-0 text-stone-500 disclosure-chevron group-open:rotate-180"
               />
             </summary>
             <p className="reading-copy pb-3 pt-1 text-stone-700">{faq.answer}</p>

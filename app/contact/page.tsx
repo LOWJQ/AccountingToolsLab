@@ -67,7 +67,7 @@ export default function ContactPage() {
         ]}
       />
 
-      <main className="bg-white">
+      <main id="main-content" tabIndex={-1} className="bg-white">
         <section className="w-full bg-white">
           <Container className="gap-0 pt-12 pb-10 sm:pt-16 sm:pb-12">
             <nav aria-label="Breadcrumb" className="mb-10 text-sm text-slate-500">
@@ -102,8 +102,8 @@ export default function ContactPage() {
             <ContactForm />
           </div>
 
-          <aside className="border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
-            <h2 className="text-2xl font-semibold tracking-tight text-slate-950">
+          <section aria-labelledby="contact-options" className="border-t border-slate-200 pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+            <h2 className="text-2xl font-semibold tracking-tight text-slate-950" id="contact-options">
               How to reach out
             </h2>
             <p className="mt-4 text-base leading-7 text-black">
@@ -142,7 +142,7 @@ export default function ContactPage() {
                 );
               })}
             </div>
-          </aside>
+          </section>
         </section>
 
         <section className="border-b border-slate-200 py-10 md:py-12">

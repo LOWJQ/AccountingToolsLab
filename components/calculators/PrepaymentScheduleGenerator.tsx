@@ -94,9 +94,9 @@ export function PrepaymentScheduleGenerator() {
           <button className={toolButtonClass} type="button" onClick={download}><Download aria-hidden="true" className="h-4 w-4" />Download CSV</button>
         </div>
         {downloadError ? <p className="mt-3 text-sm text-slate-900" role="alert">{downloadError}</p> : null}
-        <div className="mt-5 overflow-x-auto rounded-lg border border-slate-200">
+        <div aria-labelledby="prepayment-schedule-caption" className="mt-5 overflow-x-auto rounded-lg border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" role="region" tabIndex={0}>
           <table className="w-full text-sm leading-6">
-            <caption className="sr-only">Monthly expense and remaining prepaid balance in {currency}. {result.method === "monthly" ? "Monthly allocation with partial months prorated." : "Daily allocation."}</caption>
+            <caption className="sr-only" id="prepayment-schedule-caption">Monthly expense and remaining prepaid balance in {currency}. {result.method === "monthly" ? "Monthly allocation with partial months prorated." : "Daily allocation."}</caption>
             <thead className="bg-slate-50 text-slate-600"><tr>
               <th scope="col" className="px-4 py-3 text-left font-medium">Month</th>
               <th scope="col" className="px-4 py-3 text-right font-medium">Expense</th>

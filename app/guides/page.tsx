@@ -35,8 +35,8 @@ export default function GuidesPage() {
       />
       <JsonLd data={createItemListSchema(guideItemList, "Article")} />
 
-      <main className="bg-white">
-        <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <main id="main-content" tabIndex={-1} className="bg-white">
+        <div className="page-frame flex min-w-0 flex-col gap-10 py-8 sm:py-12">
           <nav aria-label="Breadcrumb" className="text-sm text-slate-500">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
@@ -59,7 +59,10 @@ export default function GuidesPage() {
             </p>
           </section>
 
-          <GuidesDirectory />
+          <section aria-labelledby="guides-directory-heading">
+            <h2 className="sr-only" id="guides-directory-heading">All guides</h2>
+            <GuidesDirectory />
+          </section>
         </div>
       </main>
     </div>
