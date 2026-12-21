@@ -8,7 +8,10 @@
   use tabular figures, right alignment, and locale-aware formatting.
 - Reuse `ToolWorkspace`, its field and action styles, and `SelectMenu` for
   calculator forms. Keep native elements and existing prop contracts. Use
-  `SelectMenu` sizing props instead of styling its descendants from callers.
+  `SelectMenu` sizing props and its flat or grouped options contract.
+- Use `control-field` for shared field states and `action-primary` or
+  `action-secondary` for common button treatments. Keep intentional geometry
+  with the caller and document sizing exceptions in the design-system guide.
 - Use the named Tailwind layers for overlays that cross feature boundaries.
   Keep local layer values inside an isolated component.
 - Align page content with `page-frame`. Let editor panels reflow by available

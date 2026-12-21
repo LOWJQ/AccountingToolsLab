@@ -27,18 +27,19 @@ export function ToolWorkspace({ children, inputs, title, wide = false }: {
   );
 }
 
-const toolFieldClass = "h-11 w-full min-w-0 rounded-lg border border-control-border bg-surface px-3 text-tool-text outline-none transition-colors placeholder:text-slate-500 enabled:hover:border-focus focus:border-focus focus:ring-4 focus:ring-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[invalid=true]:border-field-error aria-[invalid=true]:focus:border-field-error aria-[invalid=true]:enabled:hover:border-field-error disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-50 disabled:text-slate-400 motion-reduce:transition-none";
+const toolFieldClass = "control-field h-11 w-full min-w-0 rounded-lg px-3";
 export const toolInputClass = `${toolFieldClass} text-base`;
 export const compactToolInputClass = `${toolFieldClass} text-sm`;
-export const toolButtonClass = "inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg border border-slate-300 bg-surface px-4 py-2 text-sm font-semibold text-slate-800 transition-colors enabled:hover:bg-slate-50 enabled:hover:text-tool-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none";
+export const toolButtonClass = "action-secondary inline-flex min-h-11 w-fit items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold";
 
-export function ToolNumberField({ label, hint, invalid, error, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; invalid?: boolean; error?: string }) {
-  const id = useId();
-  const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
+export function ToolNumberField({ label, hint, invalid, error, id: providedId, "aria-describedby": description, "aria-invalid": ariaInvalid, ...props }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string; invalid?: boolean; error?: string }) {
+  const generatedId = useId();
+  const id = providedId ?? generatedId;
+  const describedBy = [description, hint ? `${id}-hint` : undefined, error ? `${id}-error` : undefined].filter(Boolean).join(" ");
   return (
     <div className="grid min-w-0 gap-2">
       <label className="text-sm font-medium text-slate-950" htmlFor={id}>{label}</label>
-      <input autoComplete="off" className={toolInputClass} id={id} inputMode="decimal" step="any" type="number" {...props} aria-invalid={Boolean(invalid || error) || undefined} aria-describedby={describedBy || undefined} />
+      <input autoComplete="off" className={toolInputClass} id={id} inputMode="decimal" step="any" type="number" {...props} aria-invalid={invalid || error ? true : ariaInvalid} aria-describedby={describedBy || undefined} />
       {hint ? <p className="text-sm leading-6 text-slate-600" id={`${id}-hint`}>{hint}</p> : null}
       {error ? <p className="text-sm font-medium leading-6 text-field-error" id={`${id}-error`}>{error}</p> : null}
     </div>

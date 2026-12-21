@@ -66,7 +66,7 @@ need to apply across routes.
 | --- | --- |
 | Primitive | Use Tailwind’s palette, text sizes and line heights, spacing, radii, shadows, and transition defaults. `next/font` supplies Inter for site text and Playfair Display 700 for homepage headings. The homepage wrapper scopes `--font-playfair` to that route. |
 | Semantic | CSS aliases resolve to the Tailwind palette with `theme()`. Use `bg-surface` for the shared surface, `text-tool-text` for the tool foreground, `outline-focus` for the keyboard indicator, and `text-field-error` / `border-field-error` for invalid fields. The color aliases currently represent opaque colors. |
-| Component | Shared classes and component variants own anatomy and state. Use `toolInputClass` and `toolButtonClass` for standard calculator controls. The trial-balance grid uses `compactToolInputClass` for denser desktop text. `SelectMenu` owns trigger and option sizing. A component-local custom property is useful when several parts must consume a runtime value, as the sticky editor toolbar does with `--site-header-visible-height`. |
+| Component | Shared classes and variants own anatomy and state. `control-field`, `action-primary`, and `action-secondary` define visual behavior. Use `toolInputClass` and `toolButtonClass` for standard calculator sizing. `compactToolInputClass` supports denser desktop text, and `SelectMenu` owns trigger and option sizing. Properties such as `--result-inset-radius` stay within the surface that uses them. |
 
 The site uses one light theme. Tokens inherit from the document root, and
 `color-scheme: light` keeps native controls in that theme when the device
@@ -77,9 +77,9 @@ standard tool controls. The mobile tool-page rule keeps text entry at 16 px.
 
 Use `z-tool-sticky` (30) for a sticky toolbar, `z-popover` (40) for a
 floating surface above tool content, `z-header` (50) for the global
-header, and `z-modal` (60) for the skip link above site chrome. Layers inside
-the header are local to its stacking context. The editors and reconciliation
-use `dialog.showModal()` and the browser top layer.
+header, and `z-modal` (60) for the skip link and document loading feedback
+above site chrome. Layers inside the header are local to its stacking context.
+The editors and reconciliation use `dialog.showModal()` and the browser top layer.
 
 ### Responsive layout
 
@@ -96,7 +96,7 @@ use `dialog.showModal()` and the browser top layer.
   where needed. Reserve space while browser-saved receipt data loads.
 - Header overlays use layers local to the header. Scrollable menus use the
   measured header height and the dynamic viewport. Keep document actions
-  on the existing tool-sticky layer and dialogs on the modal layer.
+  on the tool-sticky layer and native dialogs in the browser top layer.
 
 ### Interaction and recovery
 
@@ -182,10 +182,13 @@ use `dialog.showModal()` and the browser top layer.
   needs a real variant and keep defaults compatible.
 - Use `ToolSelectField` for a labeled tool select. It supplies the regular
   44 px / 16 px menu variant and accepts an optional trigger ID. Direct
-  `SelectMenu` usage keeps the compact desktop size by default. The trigger
-  owns expansion and each option owns selection. Keyboard users can move
-  through the options, jump to either end, commit with Enter or Space, and
-  close with Escape or Tab out. Empty menus have a disabled trigger.
+  `SelectMenu` usage keeps the compact desktop size by default. Give it
+  either flat `options` or named `groups`, as in the SST category picker.
+  Pass `aria-describedby` for context that accompanies the selected value.
+  The trigger owns expansion and each option owns selection. Arrow keys
+  and typeahead move across group boundaries. Home and End jump to either
+  end, Enter or Space commits, and Escape or Tab closes the menu. An empty
+  list disables the trigger.
 - Keep focus and validation independent. An invalid editable field exposes
   `aria-invalid` and uses the error border. Associate explanatory copy with
   `aria-describedby` when available. A disabled field uses native
@@ -193,11 +196,18 @@ use `dialog.showModal()` and the browser top layer.
   against repeat submissions. Give icon-only controls an accessible name and
   hide decorative icons from assistive technology. Use Lucide and the
   existing 16 px action icon size by default.
-- Keep document workflow state in its feature. The editor dialogs share a
-  backdrop and focus-trap utility. Focus the safe action in a destructive
-  confirmation. Keep the current explicit tool slots and typed props until
-  several callers need a shared behavior-only, compound, or polymorphic
-  API. Document state transitions before adding a new workflow.
+- Keep document workflow state in its feature. Editor dialogs use a shared
+  native dialog lifecycle and backdrop. Focus the safe action in a destructive
+  confirmation. Keep explicit tool slots and typed props. Add a compound,
+  polymorphic, or behavior-only API when multiple callers need the same new
+  contract. Document state transitions before adding a new workflow.
+
+| Control state | Shared treatment |
+| --- | --- |
+| Default and hover | `control-field` uses the semantic control boundary. Enabled hover changes the edge color. Geometry belongs to the caller or existing size variant. |
+| Focus and invalid | Keyboard focus uses a visible outline. Invalid fields keep the error edge during focus and hover, with descriptive text linked to the control. |
+| Disabled and pending | Native disabled fields and buttons use shared muted styling. Async controls supply a visible pending label and keep repeat-activation guards in the feature. |
+| Selected | `SelectMenu` uses an explicit selected state and check mark. Focus and selection are independent until the option is committed. |
 
 ### Approved exceptions and follow-up
 
@@ -205,15 +215,16 @@ use `dialog.showModal()` and the browser top layer.
   and size constraints. The editable invoice and receipt canvases keep
   their document-specific controls. Apply site theme tokens to the browser
   controls around those documents.
-- The searchable currency picker, SST selector and contact topic selector
-  still own their behavior. Currency search, SST field presentation and
-  contact validation are distinct requirements. Revisit keyboard and
-  focus parity before migrating the non-searchable menus. The contact and
-  tool pages also retain their existing stone and slate treatments.
+- The header currency combobox owns its search, loading, retry, and
+  active-descendant behavior. The contact topic keeps a native select.
+  Contact fields use 48 px rows and medium corners. Document cells retain
+  their dense geometry and tinted error surface while sharing the field
+  state treatment. The SST amount control keeps its currency prefix and
+  draws the focus outline around the combined control.
 - Some legacy controls and content cards still carry local color, shadow and
   radius recipes. Consolidate them when changing those surfaces and the
-  shared visual role is clear. Review keyboard focus restoration in mobile
-  editor actions and type-ahead behavior in custom selectors with that work.
+  shared visual role is clear. Use the state table to check parity before
+  reusing a shared treatment.
 
 ### Checking for visual drift
 

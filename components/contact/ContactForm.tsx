@@ -442,7 +442,7 @@ export function ContactForm() {
 }
 
 const inputClassName =
-  "h-12 w-full rounded-md border border-control-border bg-surface px-4 text-base text-slate-950 outline-none transition-colors placeholder:text-slate-500 enabled:hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-[invalid=true]:border-field-error disabled:bg-slate-50 motion-reduce:transition-none sm:text-sm";
+  "control-field h-12 w-full rounded-md px-4 text-base sm:text-sm";
 
 function getTurnstileUnavailableMessage(isConfigured: boolean): string {
   if (process.env.NODE_ENV === "development" && !isConfigured) {

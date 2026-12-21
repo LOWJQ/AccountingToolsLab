@@ -8,7 +8,7 @@ import styles from "./SstResultActions.module.css";
 const estimateNote =
   "Estimate only. Confirm the applicable SST category and rate with current MySST/RMCD guidance before invoicing or filing.";
 const buttonClassName =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-3 text-sm font-semibold text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 active:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60 motion-reduce:transition-none";
+  "action-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold";
 
 export function SstResultActions({
   isComplete = true,

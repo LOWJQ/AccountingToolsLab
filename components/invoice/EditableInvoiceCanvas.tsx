@@ -102,12 +102,8 @@ type EditableInvoiceCanvasProps = {
 };
 
 const editableBaseClass =
-  "w-full min-w-0 scroll-mt-44 rounded-lg border border-control-border bg-white text-slate-950 transition-colors placeholder:text-slate-500 hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none";
+  "control-field w-full min-w-0 scroll-mt-44 rounded-lg aria-[invalid=true]:bg-red-50";
 const multilineInputClass = `${editableBaseClass} px-3 py-2 text-sm leading-6`;
-
-function errorClass(error: string) {
-  return error ? "border-red-300 bg-red-50 focus:border-red-400 focus:ring-red-100" : "";
-}
 
 function FieldError({ error, id }: { error: string; id: string }) {
   if (!error) {
@@ -115,7 +111,7 @@ function FieldError({ error, id }: { error: string; id: string }) {
   }
 
   return (
-    <p className="mt-1 text-xs font-medium text-red-700" id={id}>
+    <p className="mt-1 text-xs font-medium text-field-error" id={id}>
       {error}
     </p>
   );
@@ -163,7 +159,7 @@ export function EditableInput({
         aria-label={ariaLabel}
         autoFocus={autoFocus}
         id={inputId}
-        className={`${editableBaseClass} h-10 px-3 text-sm ${errorClass(error)} ${className}`}
+        className={`${editableBaseClass} h-10 px-3 text-sm ${className}`}
         inputMode={inputMode}
         max={max}
         maxLength={maxLength}
@@ -245,7 +241,7 @@ export function EditableTextarea({
         aria-label={ariaLabel}
         id={inputId}
         ref={textareaRef}
-        className={`${multilineInputClass} ${errorClass(error)} ${className}`}
+        className={`${multilineInputClass} ${className}`}
         maxLength={maxLength}
         onBlur={onBlur}
         onChange={(event) => onChange(event.target.value)}

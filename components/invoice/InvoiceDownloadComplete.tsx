@@ -17,8 +17,6 @@ type Props = {
   onHistory: () => void;
 };
 
-const secondaryButton = "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2";
-
 export function InvoiceDownloadComplete(props: Props) {
   const documentKind = props.documentKind ?? "invoice";
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -46,7 +44,7 @@ export function InvoiceDownloadComplete(props: Props) {
       </dl>
       {props.pdfStatus ? <p className="mt-4 text-sm leading-6 text-amber-800" role="status">{props.pdfStatus.message}</p> : null}
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-        <button className={secondaryButton} onClick={props.onEdit} type="button"><Pencil aria-hidden="true" className="h-4 w-4" />Edit this {documentKind}</button>
+        <button className="action-secondary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold" onClick={props.onEdit} type="button"><Pencil aria-hidden="true" className="h-4 w-4" />Edit this {documentKind}</button>
         <button className="action-primary inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 text-sm font-semibold" onClick={props.onNewInvoice} type="button"><Plus aria-hidden="true" className="h-4 w-4" />New {documentKind}</button>
       </div>
       <p className="mt-3 text-sm leading-6 text-slate-500">{documentKind === "receipt" ? "New receipts keep your business details and logo." : "New invoices keep your business and payment details."}</p>

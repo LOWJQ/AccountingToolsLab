@@ -8,33 +8,39 @@ export type SelectMenuOption<T extends string> = {
   value: T;
 };
 
+export type SelectMenuGroup<T extends string> = {
+  label: string;
+  options: SelectMenuOption<T>[];
+};
+
 type SelectMenuProps<T extends string> = {
+  "aria-describedby"?: string;
   ariaLabel?: string;
   className?: string;
   id?: string;
   onChange: (value: T) => void;
-  options: SelectMenuOption<T>[];
   size?: "compact" | "regular";
   value: T;
-};
+} & (
+  | { options: SelectMenuOption<T>[]; groups?: never }
+  | { groups: SelectMenuGroup<T>[]; options?: never }
+);
 
 /**
- * Listbox styled to match the currency selector in the header rather than a
- * bare native <select>, whose menu is drawn by the operating system and cannot
- * be made to match the rest of the form.
- *
- * Keyboard behaviour follows the same pattern: arrows move, Home and End jump,
- * Enter or Space selects, Escape closes and returns focus to the button.
+ * Tool listbox with a shared keyboard order across flat and grouped options.
  */
 export function SelectMenu<T extends string>({
+  "aria-describedby": describedBy,
   ariaLabel,
   className,
+  groups,
   id,
   onChange,
-  options,
+  options: flatOptions,
   size = "compact",
   value
 }: SelectMenuProps<T>) {
+  const options = flatOptions ?? groups?.flatMap((group) => group.options) ?? [];
   const [isOpen, setIsOpen] = useState(false);
   const selectedIndex = options.findIndex((option) => option.value === value);
   const initialIndex = Math.max(selectedIndex, 0);
@@ -42,11 +48,13 @@ export function SelectMenu<T extends string>({
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const openingIndex = useRef<number | null>(null);
   const typeahead = useRef({ text: "", time: 0 });
   const reactId = useId();
   const triggerId = id ?? `${reactId}-trigger`;
   const listboxId = `${reactId}-listbox`;
   const valueId = `${reactId}-value`;
+  const descriptions = [describedBy, ariaLabel ? valueId : undefined].filter(Boolean).join(" ");
   const selectedOption = options[selectedIndex];
 
   useEffect(() => {
@@ -62,7 +70,8 @@ export function SelectMenu<T extends string>({
       return;
     }
 
-    optionRefs.current[initialIndex]?.focus();
+    optionRefs.current[openingIndex.current ?? initialIndex]?.focus();
+    openingIndex.current = null;
 
     function handlePointerDown(event: PointerEvent) {
       if (!rootRef.current?.contains(event.target as Node)) {
@@ -75,9 +84,10 @@ export function SelectMenu<T extends string>({
     return () => document.removeEventListener("pointerdown", handlePointerDown);
   }, [initialIndex, isOpen, options.length]);
 
-  function openMenu() {
+  function openMenu(index = initialIndex) {
     typeahead.current = { text: "", time: 0 };
-    setActiveIndex(initialIndex);
+    openingIndex.current = index;
+    setActiveIndex(index);
     setIsOpen(true);
   }
 
@@ -104,12 +114,38 @@ export function SelectMenu<T extends string>({
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       openMenu();
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      openMenu(event.key === "Home" ? 0 : options.length - 1);
     } else if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
       event.preventDefault();
       if (!event.repeat) openMenu();
     } else if (event.key === "Escape") {
       setIsOpen(false);
     }
+  }
+
+  function renderOption(option: SelectMenuOption<T>, index: number) {
+    const isSelected = option.value === value;
+    return (
+      <button
+        aria-selected={isSelected}
+        className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:min-h-0"} ${
+          isSelected ? "bg-surface-subtle font-semibold text-slate-900" : "font-medium text-slate-700 hover:bg-surface-subtle hover:text-slate-950"
+        }`}
+        key={option.value}
+        onClick={() => selectAt(index)}
+        onFocus={() => setActiveIndex(index)}
+        onKeyDown={(event) => handleOptionKeyDown(event, index)}
+        ref={(element) => { optionRefs.current[index] = element; }}
+        role="option"
+        tabIndex={activeIndex === index ? 0 : -1}
+        type="button"
+      >
+        <span className="min-w-0 break-words">{option.label}</span>
+        {isSelected ? <Check aria-hidden="true" className="h-4 w-4 shrink-0" /> : null}
+      </button>
+    );
   }
 
   function handleOptionKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
@@ -167,11 +203,11 @@ export function SelectMenu<T extends string>({
     >
       <button
         aria-controls={isOpen ? listboxId : undefined}
-        aria-describedby={ariaLabel ? valueId : undefined}
+        aria-describedby={descriptions || undefined}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label={ariaLabel}
-        className={`inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg border border-control-border bg-surface px-3 text-left text-tool-text transition-colors enabled:hover:border-focus focus:border-focus focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-40 motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:h-10"}`}
+        className={`control-field inline-flex h-11 w-full min-w-0 items-center justify-between gap-3 overflow-hidden rounded-lg px-3 text-left disabled:opacity-40 ${size === "regular" ? "text-base" : "text-sm sm:h-10"}`}
         disabled={options.length === 0}
         id={triggerId}
         onClick={() => isOpen ? setIsOpen(false) : openMenu()}
@@ -193,33 +229,12 @@ export function SelectMenu<T extends string>({
           id={listboxId}
           role="listbox"
         >
-          {options.map((option, index) => {
-            const isSelected = option.value === value;
-
-            return (
-              <button
-                aria-selected={isSelected}
-                className={`flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus motion-reduce:transition-none ${size === "regular" ? "text-base" : "text-sm sm:min-h-0"} ${
-                  isSelected
-                    ? "bg-surface-subtle font-semibold text-slate-900"
-                    : "font-medium text-slate-700 hover:bg-surface-subtle hover:text-slate-950"
-                }`}
-                key={option.value}
-                onClick={() => selectAt(index)}
-                onFocus={() => setActiveIndex(index)}
-                onKeyDown={(event) => handleOptionKeyDown(event, index)}
-                ref={(element) => {
-                  optionRefs.current[index] = element;
-                }}
-                role="option"
-                tabIndex={activeIndex === index ? 0 : -1}
-                type="button"
-              >
-                <span className="min-w-0 break-words">{option.label}</span>
-                {isSelected ? <Check aria-hidden="true" className="h-4 w-4 shrink-0" /> : null}
-              </button>
-            );
-          })}
+          {groups ? groups.filter((group) => group.options.length > 0).map((group) => (
+            <div aria-label={group.label} key={group.label} role="group">
+              <p aria-hidden="true" className="px-3 py-2 text-xs font-semibold uppercase tracking-wide text-slate-600">{group.label}</p>
+              {group.options.map((option) => renderOption(option, options.indexOf(option)))}
+            </div>
+          )) : options.map(renderOption)}
         </div>
       ) : null}
     </div>
