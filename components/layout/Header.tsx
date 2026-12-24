@@ -193,12 +193,13 @@ function CurrencySelector() {
   }
 
   return (
-    <div className="relative inline-flex" onBlur={(event) => {
+    <div className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-3 md:relative md:inline-flex" onBlur={(event) => {
       if (isOpen && !event.currentTarget.contains(event.relatedTarget)) {
         setSearchQuery("");
         closeSelector({ returnFocus: false });
       }
     }} ref={rootRef}>
+      <span className="text-sm font-medium text-stone-600 md:hidden">Currency</span>
       <button
         aria-controls={isOpen ? listboxId : undefined}
         aria-describedby={currentCurrencyId}
@@ -228,7 +229,7 @@ function CurrencySelector() {
       </button>
 
       {isOpen ? (
-        <div className="popover-enter header-currency-panel absolute end-0 top-full z-header-currency mt-2 overflow-hidden rounded-lg border border-stone-200 bg-surface shadow-popover">
+        <div className="popover-enter header-currency-panel col-span-2 mt-2 min-w-0 overflow-hidden rounded-lg border border-stone-200 bg-surface md:absolute md:end-0 md:top-full md:z-header-currency md:shadow-popover">
           <div className="border-b border-stone-100 p-3">
             <label className="relative block" htmlFor={searchInputId}>
               <Search
@@ -753,8 +754,7 @@ export function Header({ menus }: { menus: NavigationMenus }) {
       {isMobileMenuOpen ? (
         <nav aria-label="Mobile navigation" id={mobileMenuId} className="popover-enter header-menu-scroll page-gutters absolute inset-x-0 top-full z-header-menu border-b border-stone-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom,0px))] shadow-popover md:hidden">
           <div className="flex flex-col text-base text-stone-600">
-            <div className="flex min-h-16 items-center justify-between gap-3 border-b border-stone-200 py-3">
-              <span className="text-sm font-medium text-stone-600">Currency</span>
+            <div className="min-h-16 border-b border-stone-200 py-3">
               <CurrencySelector />
             </div>
 

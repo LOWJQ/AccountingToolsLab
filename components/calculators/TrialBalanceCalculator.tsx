@@ -7,7 +7,7 @@ import { useCurrency } from "@/components/currency/CurrencyProvider";
 import { analyzeTrialBalance } from "@/lib/calculators/trial-balance";
 import type { TrialBalanceRow } from "@/lib/calculators/trial-balance";
 import { Check, Minus, Plus, TriangleAlert, X } from "lucide-react";
-import { compactToolInputClass, toolButtonClass } from "@/components/tools/ToolWorkspace";
+import { compactToolInputClass, toolButtonClass, ToolReset } from "@/components/tools/ToolWorkspace";
 import styles from "./TrialBalanceCalculator.module.css";
 
 type BalanceSide = "debit" | "credit";
@@ -86,7 +86,7 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
 
   return (
     <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_2.75rem] gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] lg:gap-3">
-      <div className="min-w-0 max-lg:col-span-3">
+      <div className="min-w-0 max-lg:col-span-2">
         <input
           aria-label={`Row ${index + 1} account name`}
           className={`${compactToolInputClass} max-lg:border-0 max-lg:bg-slate-50 max-lg:text-base`}
@@ -97,7 +97,7 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
       </div>
       <div className="hidden min-w-0 lg:block">{amountInput("debit")}</div>
       <div className="hidden min-w-0 lg:block">{amountInput("credit")}</div>
-      <div role="group" aria-label={`Row ${index + 1} balance side`} className="flex rounded-lg lg:hidden">
+      <div role="group" aria-label={`Row ${index + 1} balance side`} className="col-start-1 row-start-2 flex rounded-lg lg:hidden">
         {(["debit", "credit"] as const).map((option) => (
           <button
             key={option}
@@ -110,8 +110,8 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
           </button>
         ))}
       </div>
-      <div className="min-w-0 lg:hidden">{amountInput(side, true)}</div>
-      <div className="flex items-end lg:items-center">
+      <div className="col-start-2 row-start-2 min-w-0 lg:hidden">{amountInput(side, true)}</div>
+      <div className="flex items-end max-lg:col-start-3 max-lg:row-start-2 lg:items-center">
         <button
           aria-label={`Remove row ${index + 1}`}
           className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
@@ -304,10 +304,14 @@ export function TrialBalanceCalculator() {
             ))}
           </div>
 
-          <div>
+          <div className="flex flex-wrap gap-3">
+            <ToolReset onClick={() => {
+              setRows(initialRows);
+              setPreviousRows(null);
+            }} />
             <button
               type="button"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 text-sm font-semibold text-slate-800 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2"
+              className={toolButtonClass}
               onClick={addRow}
             >
               <Plus aria-hidden="true" className="h-4 w-4" />

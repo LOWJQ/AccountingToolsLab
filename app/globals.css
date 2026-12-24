@@ -97,8 +97,11 @@ body {
   }
 
   .header-currency-panel {
-    inline-size: min(22rem, calc(100vw - max(var(--page-gutter), env(safe-area-inset-left, 0px))
-      - max(var(--page-gutter), env(safe-area-inset-right, 0px))));
+    @apply w-full;
+    @screen md {
+      inline-size: min(22rem, calc(100vw - max(var(--page-gutter), env(safe-area-inset-left, 0px))
+        - max(var(--page-gutter), env(safe-area-inset-right, 0px))));
+    }
   }
 
   .page-title {
