@@ -68,17 +68,17 @@ export const guides: Guide[] = [
   },
   {
     slug: "errors-not-revealed-by-a-trial-balance",
-    title: "Balanced Trial Balance: 5 Errors It Will Not Catch",
+    title: "6 Errors Not Revealed by a Trial Balance",
     description:
-      "A balanced trial balance only proves debits equal credits. Learn the five errors it cannot detect and the checks that find them.",
+      "Learn six errors a balanced trial balance can miss, from complete omission to compensating errors, with correct and incorrect entries and a worked example.",
     menuTitle: "Errors a Trial Balance Hides",
-    menuDescription: "Learn the five errors a balanced trial balance hides.",
+    menuDescription: "Learn the six errors a balanced trial balance hides.",
     category: "Bookkeeping Checks",
     status: "available",
     href: "/guides/errors-not-revealed-by-a-trial-balance",
     datePublished: "2026-08-17",
-    lastModified: "2026-10-27",
-    readTime: 9
+    lastModified: "2026-12-25",
+    readTime: 4
   },
   {
     slug: "profitable-but-no-cash",
