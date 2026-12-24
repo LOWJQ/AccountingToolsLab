@@ -30,8 +30,8 @@ const errors = [
     summary: "This happens when you forget to record an entire transaction.",
     example: "For example, your business receives a RM1,200 supplier invoice but never records it.",
     entries: [
-      ["Dr Purchases: RM1,200", incorrect("No entry recorded")],
-      ["Cr Accounts Payable: RM1,200", incorrect("No entry recorded")]
+      ["Debit Purchases: RM1,200", incorrect("No entry recorded")],
+      ["Credit Accounts Payable: RM1,200", incorrect("No entry recorded")]
     ],
     why: "Both sides are missing the same amount."
   },
@@ -41,8 +41,8 @@ const errors = [
     summary: "This happens when you record a transaction in the wrong account of the same type.",
     example: "For example, a RM200 electricity bill is recorded as a telephone expense.",
     entries: [
-      ["Dr Electricity Expense: RM200", <>Dr <strong>Telephone Expense: RM200</strong></>],
-      ["Cr Cash: RM200", "Cr Cash: RM200"]
+      ["Debit Electricity Expense: RM200", <>Debit <strong>Telephone Expense</strong>: RM200</>],
+      ["Credit Cash: RM200", "Credit Cash: RM200"]
     ],
     why: "The wrong expense account is used, but the debit and credit amounts are still equal."
   },
@@ -52,8 +52,8 @@ const errors = [
     summary: "This happens when you record a transaction in the wrong type of account.",
     example: "For example, a RM5,000 laptop that should be recorded as an asset is recorded as an expense.",
     entries: [
-      ["Dr Equipment: RM5,000", <>Dr <strong>Office Expenses: RM5,000</strong></>],
-      ["Cr Cash: RM5,000", "Cr Cash: RM5,000"]
+      ["Debit Equipment: RM5,000", <>Debit <strong>Office Expenses</strong>: RM5,000</>],
+      ["Credit Cash: RM5,000", "Credit Cash: RM5,000"]
     ],
     why: "The debit amount is correct, but it belongs to a different type of account."
   },
@@ -63,8 +63,8 @@ const errors = [
     summary: "This happens when you record the wrong amount on both sides of a transaction.",
     example: "For example, a RM940 sales invoice is recorded as RM490.",
     entries: [
-      ["Dr Accounts Receivable: RM940", <>Dr Accounts Receivable: <strong>RM490</strong></>],
-      ["Cr Sales Revenue: RM940", <>Cr Sales Revenue: <strong>RM490</strong></>]
+      ["Debit Accounts Receivable: RM940", <>Debit Accounts Receivable: <strong>RM490</strong></>],
+      ["Credit Sales Revenue: RM940", <>Credit Sales Revenue: <strong>RM490</strong></>]
     ],
     why: "Both sides use the same wrong amount."
   },
@@ -74,8 +74,8 @@ const errors = [
     summary: "This happens when you swap the debit and credit sides of a transaction.",
     example: "For example, a RM300 cash sale is recorded backwards.",
     entries: [
-      ["Dr Cash: RM300", <>Dr <strong>Sales Revenue: RM300</strong></>],
-      ["Cr Sales Revenue: RM300", <>Cr <strong>Cash: RM300</strong></>]
+      ["Debit Cash: RM300", <><strong>Credit</strong> Cash: RM300</>],
+      ["Credit Sales Revenue: RM300", <><strong>Debit</strong> Sales Revenue: RM300</>]
     ],
     why: "The entries are reversed, but total debits still equal total credits."
   },
@@ -262,8 +262,8 @@ export default function ErrorsNotRevealedByTrialBalanceGuidePage() {
                 Move RM5,000 from Office Expenses to Equipment:
               </p>
               <ul className="reading-copy mt-2 list-disc pl-5 text-slate-950">
-                <li>Equipment: RM0 â†’ <strong>RM5,000</strong></li>
-                <li>Office Expenses: RM9,000 â†’ <strong>RM4,000</strong></li>
+                <li>Equipment: RM0 &rarr; <strong>RM5,000</strong></li>
+                <li>Office Expenses: RM9,000 &rarr; <strong>RM4,000</strong></li>
               </ul>
               <Image
                 src={imagePath}
