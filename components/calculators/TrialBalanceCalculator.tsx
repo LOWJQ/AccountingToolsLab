@@ -85,46 +85,42 @@ const TrialBalanceRowEditor = memo(function TrialBalanceRowEditor({
   }
 
   return (
-    <div className="min-w-0 border-t border-slate-200 pt-3 first:border-t-0 first:pt-0 lg:border-0 lg:p-0">
-      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_2.75rem] gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] lg:gap-3">
-        <div className="min-w-0">
-          <input
-            aria-label={`Row ${index + 1} account name`}
-            className={`${compactToolInputClass} max-lg:text-base`}
-            onChange={(event) => onUpdate(row.id, "accountName", event.target.value)}
-            placeholder="Account name"
-            value={row.accountName}
-          />
-        </div>
-        <div className="hidden min-w-0 lg:block">{amountInput("debit")}</div>
-        <div className="hidden min-w-0 lg:block">{amountInput("credit")}</div>
-        <div className="flex items-end lg:items-center">
+    <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_2.75rem] gap-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_2.75rem] lg:gap-3">
+      <div className="min-w-0 max-lg:col-span-3">
+        <input
+          aria-label={`Row ${index + 1} account name`}
+          className={`${compactToolInputClass} max-lg:border-0 max-lg:bg-slate-50 max-lg:text-base`}
+          onChange={(event) => onUpdate(row.id, "accountName", event.target.value)}
+          placeholder="Account name"
+          value={row.accountName}
+        />
+      </div>
+      <div className="hidden min-w-0 lg:block">{amountInput("debit")}</div>
+      <div className="hidden min-w-0 lg:block">{amountInput("credit")}</div>
+      <div role="group" aria-label={`Row ${index + 1} balance side`} className="flex rounded-lg lg:hidden">
+        {(["debit", "credit"] as const).map((option) => (
           <button
-            aria-label={`Remove row ${index + 1}`}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={!canRemove}
-            onClick={() => onRemove(row.id)}
+            key={option}
             type="button"
+            aria-pressed={side === option}
+            className={`${side === option ? "action-primary" : "action-secondary"} h-11 px-3 text-sm font-semibold capitalize first:rounded-l-lg last:rounded-r-lg focus-visible:z-10`}
+            onClick={() => onSideChange(row.id, option)}
           >
-            <X aria-hidden="true" className="h-4 w-4" />
+            {option}
           </button>
-        </div>
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 lg:hidden">
-          <div role="group" aria-label={`Row ${index + 1} balance side`} className="flex rounded-lg">
-            {(["debit", "credit"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={side === option}
-                className={`${side === option ? "action-primary" : "action-secondary"} h-11 px-3 text-sm font-semibold capitalize first:rounded-l-lg last:rounded-r-lg focus-visible:z-10`}
-                onClick={() => onSideChange(row.id, option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-          <div className="min-w-0 flex-[1_1_7rem]">{amountInput(side, true)}</div>
-        </div>
+        ))}
+      </div>
+      <div className="min-w-0 lg:hidden">{amountInput(side, true)}</div>
+      <div className="flex items-end lg:items-center">
+        <button
+          aria-label={`Remove row ${index + 1}`}
+          className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-50 hover:text-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+          disabled={!canRemove}
+          onClick={() => onRemove(row.id)}
+          type="button"
+        >
+          <X aria-hidden="true" className="h-4 w-4" />
+        </button>
       </div>
     </div>
   );
@@ -292,7 +288,7 @@ export function TrialBalanceCalculator() {
             <span className="sr-only">Remove</span>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-6 lg:gap-3">
             {rows.map((row, index) => (
               <TrialBalanceRowEditor
                 canRemove={rows.length > 1}
