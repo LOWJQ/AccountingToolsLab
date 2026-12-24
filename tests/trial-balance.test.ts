@@ -1,5 +1,26 @@
 import assert from "node:assert/strict";
-import { calculateTrialBalance } from "../lib/calculators/trial-balance";
+import { analyzeTrialBalance, calculateTrialBalance } from "../lib/calculators/trial-balance";
+
+test("only highlights half-gap balances on the higher side", () => {
+  const analysis = analyzeTrialBalance([
+    { id: "1", accountName: "Cash", debit: 0.09, credit: 0 },
+    { id: "2", accountName: "Rent", debit: 0.09, credit: 0 },
+    { id: "3", accountName: "Bank", debit: 0.09, credit: 0 },
+    { id: "4", accountName: "Capital", debit: 0, credit: 0.09 }
+  ]);
+  assert.deepEqual([...analysis.matches], ["1", "2", "3"]);
+  assert.equal(analysis.possibleTransposition, true);
+});
+
+test("odd cents and rounded differences suppress misleading matches", () => {
+  for (const credit of [0.09, 0.181, 0.001, 0]) {
+    const analysis = analyzeTrialBalance([
+      { id: "1", accountName: "Revenue", debit: 0, credit }
+    ]);
+    assert.equal(analysis.hasHalf, false);
+    assert.equal(analysis.possibleTransposition, credit === 0.09);
+  }
+});
 
 function test(name: string, run: () => void) {
   run();

@@ -1,0 +1,10 @@
+.summary {
+  top: var(--site-header-visible-height, var(--site-header-height));
+}
+
+@media (width < 64rem) {
+  .editor :is(input, button) {
+    scroll-margin-block-start: calc(var(--site-header-height) + 4.5rem);
+    scroll-margin-block-end: 1rem;
+  }
+}

@@ -27,6 +27,10 @@ function assertValidAmount(value: number, label: string) {
 }
 
 export function calculateTrialBalance(rows: TrialBalanceRow[]): TrialBalanceResult {
+  return analyzeTrialBalance(rows).result;
+}
+
+export function analyzeTrialBalance(rows: TrialBalanceRow[]) {
   rows.forEach((row, index) => {
     const rowNumber = index + 1;
 
@@ -53,10 +57,33 @@ export function calculateTrialBalance(rows: TrialBalanceRow[]): TrialBalanceResu
   const isBalanced = rawDifference <= BALANCE_TOLERANCE;
   const difference = isBalanced ? 0 : roundAmount(rawDifference);
 
-  return {
+  const result = {
     totalDebit: roundAmount(totals.totalDebit),
     totalCredit: roundAmount(totals.totalCredit),
     difference,
     isBalanced
+  };
+
+  const higherSide = totals.totalDebit > totals.totalCredit ? "debit" : "credit";
+  const cents = Math.round(rawDifference * 100);
+  const exactCents = !isBalanced && Number.isSafeInteger(cents) &&
+    Math.abs(rawDifference - cents / 100) <= BALANCE_TOLERANCE;
+  const hasHalf = exactCents && cents % 2 === 0;
+  const matches = new Set<string>();
+  if (hasHalf) {
+    for (const row of rows) {
+      if (Math.abs(row[higherSide] - cents / 200) <= BALANCE_TOLERANCE) {
+        matches.add(row.id);
+      }
+    }
+  }
+
+  return {
+    result,
+    higherSide,
+    exactCents,
+    hasHalf,
+    matches,
+    possibleTransposition: exactCents && cents % 9 === 0
   };
 }
