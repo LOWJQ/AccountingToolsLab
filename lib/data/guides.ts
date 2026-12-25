@@ -112,15 +112,15 @@ export const guides: Guide[] = [
     slug: "why-trial-balance-not-balancing",
     title: "Why Is My Trial Balance Not Balancing?",
     description:
-      "Use the size of the difference to find the error: re-add the columns, divide by 2, divide by 9, then search the ledger in a fixed order.",
+      "Follow five checks for an unbalanced trial balance and see how a RM400 rent expense in the wrong column creates a RM800 difference.",
     menuTitle: "Trial Balance Not Balancing?",
-    menuDescription: "Use the difference to track down the error fast.",
+    menuDescription: "Use the difference to check for missing, duplicated or misplaced balances.",
     category: "Bookkeeping Checks",
     status: "available",
     href: "/guides/why-trial-balance-not-balancing",
     datePublished: "2026-08-17",
-    lastModified: "2026-08-19",
-    readTime: 9
+    lastModified: "2026-12-25",
+    readTime: 3
   },
   {
     slug: "debit-vs-credit",
