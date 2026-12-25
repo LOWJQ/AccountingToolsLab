@@ -1,7 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { GuideMeta } from "@/components/guides/GuideMeta";
-import { GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
+import { GuideMobileContents, GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
 import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { guideBySlug, guideLink } from "@/lib/data/guides";
@@ -134,7 +133,8 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
               </h1>
               <p className="reading-copy mt-5 text-slate-950 sm:text-lg sm:leading-7">
                 A trial balance is unbalanced when total debits do not equal total credits. This can happen
-                because of missing balances, incorrect amounts, duplicate entries or figures entered in the wrong column.
+                because of missing balances, incorrect amounts, duplicate balances on one side or figures
+                entered in the wrong column.
               </p>
               <p className="reading-copy mt-4 text-slate-950">
                 Before checking every transaction, calculate the difference. It can help you narrow down
@@ -143,7 +143,7 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
               <GuideMeta slug={guide.slug} />
             </header>
 
-            <GuideTableOfContents className="mt-8 lg:hidden" items={tableOfContents} />
+            <GuideMobileContents items={tableOfContents} />
 
             <section className="mt-12">
               <SectionHeading id="recast" />
@@ -267,20 +267,38 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
               <p className="reading-copy mt-4 text-slate-950">
                 Move <strong className="text-positive">RM400 from Credit to Debit</strong>:
               </p>
-              <ul className="reading-copy mt-2 list-disc pl-5 text-slate-950">
-                <li>Total Debit: <strong className="text-positive">RM6,900</strong></li>
-                <li>Total Credit: <strong className="text-positive">RM6,900</strong></li>
-                <li>Difference: <strong className="text-positive">RM0</strong></li>
-              </ul>
+              <table className="mt-4 w-full max-w-lg text-left text-sm leading-6 text-slate-950">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th scope="col" className="px-2 py-2">Balance</th>
+                    <th scope="col" className="px-2 py-2 text-right">Before</th>
+                    <th scope="col" className="px-2 py-2 text-right">After</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 tabular-nums">
+                  <tr>
+                    <th scope="row" className="px-2 py-2 font-medium">Rent Expense</th>
+                    <td className="px-2 py-2 text-right font-semibold text-rose-800">RM400 credit</td>
+                    <td className="px-2 py-2 text-right font-semibold text-positive">RM400 debit</td>
+                  </tr>
+                  {[
+                    ["Total Debit", "RM6,500"],
+                    ["Total Credit", "RM7,300"]
+                  ].map(([label, before]) => (
+                    <tr key={label}>
+                      <th scope="row" className="px-2 py-2 font-medium">{label}</th>
+                      <td className="px-2 py-2 text-right">{before}</td>
+                      <td className="px-2 py-2 text-right">RM6,900</td>
+                    </tr>
+                  ))}
+                  <tr className="font-semibold">
+                    <th scope="row" className="px-2 py-2">Difference</th>
+                    <td className="px-2 py-2 text-right text-rose-800">RM800</td>
+                    <td className="px-2 py-2 text-right text-positive">RM0</td>
+                  </tr>
+                </tbody>
+              </table>
               <p className="reading-copy mt-4 text-slate-950">The trial balance now balances.</p>
-              <Image
-                src={imagePath}
-                alt="Moving RM400 of Rent Expense from credit to debit changes the totals from RM6,500 debit and RM7,300 credit to RM6,900 each, reducing the difference from RM800 to RM0."
-                width={1536}
-                height={1024}
-                sizes="(min-width: 1024px) 65vw, 100vw"
-                className="mt-5 aspect-[12/5] h-auto w-full rounded-lg border border-slate-200 object-cover"
-              />
             </section>
 
             <section className="mt-12">

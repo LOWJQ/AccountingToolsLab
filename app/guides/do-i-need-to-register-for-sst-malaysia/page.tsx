@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GuideMeta } from "@/components/guides/GuideMeta";
 import { GuideSources } from "@/components/guides/GuideSources";
-import { GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
+import { GuideMobileContents, GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
 import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { FAQJsonLd } from "@/components/seo/FAQJsonLd";
@@ -302,7 +302,7 @@ export default function SstRegistrationGuidePage() {
               <GuideMeta slug="do-i-need-to-register-for-sst-malaysia" />
             </header>
 
-            <GuideTableOfContents className="mt-8 lg:hidden" items={tableOfContents} />
+            <GuideMobileContents items={tableOfContents} />
 
             <section className="mt-12">
               <SectionHeading id="quick-test">

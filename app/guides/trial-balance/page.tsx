@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { GuideMeta } from "@/components/guides/GuideMeta";
-import { GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
+import { GuideMobileContents, GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
 import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { guideBySlug, guideLink } from "@/lib/data/guides";
@@ -95,6 +96,48 @@ function Table({ headers, rows, caption }: {
   );
 }
 
+function CashFlowDiagram() {
+  const panel = "min-w-0 flex-1 rounded-lg border border-slate-200 p-4";
+  const title = "mb-3 border-b border-slate-200 pb-2 text-base font-semibold";
+  const arrow = <ArrowRight aria-hidden="true" className="h-5 w-5 self-center rotate-90 text-slate-500 lg:rotate-0" />;
+  return (
+    <figure aria-label="Journal to cash ledger to trial balance" className="mt-5 flex flex-col gap-3 text-sm leading-6 text-slate-950 lg:flex-row">
+      <div className={panel}>
+        <h4 className={title}>Journal</h4>
+        <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1 tabular-nums">
+          <dt>Owner&apos;s investment</dt><dd className="text-right">+RM5,000</dd>
+          <dt>Equipment purchase</dt><dd className="text-right">&minus;RM1,200</dd>
+          <dt>Rent payment</dt><dd className="text-right">&minus;RM300</dd>
+        </dl>
+      </div>
+      {arrow}
+      <div className={panel}>
+        <h4 className={title}>Cash Ledger</h4>
+        <table className="w-full text-right tabular-nums">
+          <thead><tr><th scope="col">Debit</th><th scope="col">Credit</th></tr></thead>
+          <tbody>
+            <tr><td>RM5,000</td><td>RM1,200</td></tr>
+            <tr><td></td><td>RM300</td></tr>
+          </tbody>
+        </table>
+        <p className="mt-2">Balance: <strong className="text-positive">RM3,500 debit</strong></p>
+      </div>
+      {arrow}
+      <div className={panel}>
+        <h4 className={title}>Trial Balance</h4>
+        <table className="w-full text-right tabular-nums">
+          <thead>
+            <tr><th scope="col" className="text-left">Account</th><th scope="col">Debit</th><th scope="col">Credit</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" className="text-left font-medium">Cash</th><td className="font-semibold text-positive">RM3,500</td><td>&mdash;</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </figure>
+  );
+}
+
 function Diagram({ src, alt, compact = false }: { src: string; alt: string; compact?: boolean }) {
   return (
     <a href={src} className="mt-5 block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
@@ -123,7 +166,7 @@ export default function TrialBalanceGuidePage() {
         items={[
           { name: "Home", url: siteConfig.url },
           { name: "Guides", url: `${siteConfig.url}/guides` },
-          { name: pageTitle, url: pageUrl }
+          { name: "Trial Balance", url: pageUrl }
         ]}
       />
       <ArticleJsonLd description={guide.description} slug={guide.slug} image={`${siteConfig.url}${imagePath}`} />
@@ -143,7 +186,7 @@ export default function TrialBalanceGuidePage() {
               </Link>
             </li>
             <li aria-hidden="true">&gt;</li>
-            <li className="font-medium text-slate-950">{pageTitle}</li>
+            <li aria-current="page" className="font-medium text-slate-950">Trial Balance</li>
           </ol>
         </nav>
 
@@ -160,7 +203,7 @@ export default function TrialBalanceGuidePage() {
               <GuideMeta slug={guide.slug} />
             </header>
 
-            <GuideTableOfContents className="mt-8 lg:hidden" items={tableOfContents} />
+            <GuideMobileContents items={tableOfContents} />
 
             <section className="mt-12">
               <SectionHeading id="purpose" />
@@ -185,14 +228,20 @@ export default function TrialBalanceGuidePage() {
                 Some accounts are exceptions. For example, accumulated depreciation reduces the
                 value of an asset and normally has a credit balance.
               </p>
+              <p className={copy}>
+                <Link className={link} href="#completed-example">See the completed trial balance</Link>
+              </p>
             </section>
 
             <section className="mt-12">
               <SectionHeading id="preparation" />
+              <h3 className={subheading}>January recap</h3>
+              <Table headers={["Transaction", "Amount (RM)"]}
+                rows={transactions.map(([description, , , amount]) => [description, amount])}
+              />
               <h3 className={subheading}>Step 1. Record the journal entries</h3>
               <p className={copy}>
-                A small business records five transactions in January. For each entry, debit
-                the first account and credit the second for the same amount.
+                For each transaction, debit the first account and credit the second for the same amount.
               </p>
               <Table caption="January journal entries" headers={["Debit account", "Credit account", "Amount (RM)"]}
                 rows={transactions.map(([, debit, credit, amount]) => [debit, credit, amount])}
@@ -208,11 +257,9 @@ export default function TrialBalanceGuidePage() {
                 Cash balance = RM5,000 &minus; RM1,200 &minus; RM300 = <strong>RM3,500 debit</strong>.
                 Repeat this process for each account.
               </p>
-              <Diagram src={imagePath} compact
-                alt="The journal and cash ledger show a RM5,000 debit and credits of RM1,200 and RM300. The trial balance lists the remaining RM3,500 as a debit."
-              />
+              <CashFlowDiagram />
 
-              <h3 className={subheading}>Step 3. Prepare the trial balance</h3>
+              <h3 id="completed-example" className={`${subheading} scroll-mt-28`}>Step 3. Prepare the trial balance</h3>
               <p className={copy}>Transfer each ledger balance to the correct column.</p>
               <Table caption="Example Business &mdash; Unadjusted Trial Balance as at 31 January"
                 headers={["Account", "Debit (RM)", "Credit (RM)"]}
@@ -229,21 +276,18 @@ export default function TrialBalanceGuidePage() {
                 Try these balances in the{" "}
                 <Link className={link} href="/tools/trial-balance-calculator">Trial Balance Calculator</Link>.
               </p>
-
-              <h3 className={subheading}>January recap</h3>
-              <Table headers={["Transaction", "Amount (RM)"]} rows={[
-                ...transactions.map(([description, , , amount]) => [description, amount]),
-                ["Supplies used in January", 100]
-              ]} />
-              <p className={copy}>Assume there are no other adjustments or owner withdrawals.</p>
             </section>
 
             <section className="mt-12">
               <SectionHeading id="types" />
+              <p className={copy}>
+                The business used RM100 of supplies in January. Assume there are no other adjustments
+                or owner withdrawals.
+              </p>
               <h3 className={subheading}>1. Unadjusted trial balance</h3>
               <p className={copy}>
-                This is the trial balance before period-end adjustments. It still shows RM400
-                of supplies because the business has yet to record the RM100 it used.
+                Before the adjustment, the trial balance still shows RM400 of supplies.
+                The business has yet to record the supplies it used.
               </p>
 
               <h3 className={subheading}>2. Adjusted trial balance</h3>

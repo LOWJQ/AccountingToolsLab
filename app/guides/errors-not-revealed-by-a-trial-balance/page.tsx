@@ -1,8 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GuideMeta } from "@/components/guides/GuideMeta";
-import { GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
+import { GuideMobileContents, GuideTableOfContents } from "@/components/guides/GuideTableOfContents";
 import { ArticleJsonLd } from "@/components/seo/ArticleJsonLd";
 import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { guideBySlug, guideLink } from "@/lib/data/guides";
@@ -39,7 +38,7 @@ const errors = [
     id: "commission",
     name: "2. Error of Commission",
     summary: "This happens when you record a transaction in the wrong account of the same type.",
-    example: "For example, a RM200 electricity bill is recorded as a telephone expense.",
+    example: "For example, a RM200 electricity bill paid in cash is recorded as a telephone expense.",
     entries: [
       ["Debit Electricity Expense: RM200", <>Debit <strong>Telephone Expense</strong>: RM200</>],
       ["Credit Cash: RM200", "Credit Cash: RM200"]
@@ -222,7 +221,7 @@ export default function ErrorsNotRevealedByTrialBalanceGuidePage() {
               <GuideMeta slug={guide.slug} />
             </header>
 
-            <GuideTableOfContents className="mt-8 lg:hidden" items={tableOfContents} />
+            <GuideMobileContents items={tableOfContents} />
 
             {errors.map((error) => (
               <section className="mt-12" key={error.id}>
@@ -265,24 +264,33 @@ export default function ErrorsNotRevealedByTrialBalanceGuidePage() {
               <p className="reading-copy mt-4 text-slate-950">
                 Move RM5,000 from Office Expenses to Equipment:
               </p>
-              <ul className="reading-copy mt-2 list-disc pl-5 text-slate-950">
-                <li>Equipment: RM0 &rarr; <strong>RM5,000</strong></li>
-                <li>Office Expenses: RM9,000 &rarr; <strong>RM4,000</strong></li>
-              </ul>
-              <Image
-                src={imagePath}
-                alt="Equipment increases from RM0 to RM5,000 and Office Expenses decrease from RM9,000 to RM4,000. Total debits and credits remain RM24,000 each."
-                width={1774}
-                height={887}
-                sizes="(min-width: 1024px) 65vw, 100vw"
-                className="mt-5 aspect-[8/3] h-auto w-full rounded-lg border border-slate-200 object-cover"
-              />
+              <table className="mt-4 w-full max-w-lg text-left text-sm leading-6 text-slate-950">
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th scope="col" className="px-2 py-2">Account</th>
+                    <th scope="col" className="px-2 py-2 text-right">Before</th>
+                    <th scope="col" className="px-2 py-2 text-right">After</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {[
+                    ["Equipment", "RM0", "RM5,000"],
+                    ["Office Expenses", "RM9,000", "RM4,000"]
+                  ].map(([account, before, after]) => (
+                    <tr key={account}>
+                      <th scope="row" className="px-2 py-3 font-medium">{account}</th>
+                      <td className="px-2 py-3 text-right font-semibold tabular-nums text-rose-800">{before}</td>
+                      <td className="px-2 py-3 text-right font-semibold tabular-nums text-positive">{after}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
               <p className="reading-copy mt-4 text-slate-950">
                 Both totals are still RM24,000. The accounts are now corrected without changing the trial balance totals.
               </p>
               <p className="reading-copy mt-4 text-slate-950">
                 <Link className="font-semibold underline underline-offset-4" href="/tools/trial-balance-calculator">
-                  Try it in the Trial Balance Calculator
+                  Check the totals in our Trial Balance Calculator
                 </Link>.
               </p>
             </section>

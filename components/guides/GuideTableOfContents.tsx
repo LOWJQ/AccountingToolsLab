@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 type GuideTableOfContentsItem = {
@@ -10,14 +11,27 @@ type GuideTableOfContentsItem = {
 
 type GuideTableOfContentsProps = {
   className?: string;
+  hideTitle?: boolean;
   items: readonly GuideTableOfContentsItem[];
 };
+
+export function GuideMobileContents({ items }: Pick<GuideTableOfContentsProps, "items">) {
+  return (
+    <details className="group mt-8 border-y border-slate-200 lg:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between text-sm font-semibold text-slate-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
+        On this page
+        <ChevronDown aria-hidden="true" className="disclosure-chevron h-4 w-4 group-open:rotate-180" />
+      </summary>
+      <GuideTableOfContents hideTitle className="pb-4" items={items} />
+    </details>
+  );
+}
 
 function getSectionId(href: string) {
   return href.startsWith("#") ? href.slice(1) : href;
 }
 
-export function GuideTableOfContents({ className = "", items }: GuideTableOfContentsProps) {
+export function GuideTableOfContents({ className = "", hideTitle = false, items }: GuideTableOfContentsProps) {
   const [activeHref, setActiveHref] = useState(items[0]?.href ?? "");
   const navRef = useRef<HTMLElement>(null);
 
@@ -75,7 +89,7 @@ export function GuideTableOfContents({ className = "", items }: GuideTableOfCont
 
   return (
     <nav aria-label="On this page" className={className} ref={navRef}>
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-950">On this page</p>
+      {!hideTitle && <p className="text-xs font-semibold uppercase tracking-wide text-slate-950">On this page</p>}
       <ol className="mt-4 space-y-1 border-l border-slate-200">
         {items.map((item) => {
           const isActive = activeHref === item.href;
