@@ -275,7 +275,7 @@ export default function ErrorsNotRevealedByTrialBalanceGuidePage() {
                 width={1774}
                 height={887}
                 sizes="(min-width: 1024px) 65vw, 100vw"
-                className="mt-5 h-auto w-full rounded-lg border border-slate-200"
+                className="mt-5 aspect-[8/3] h-auto w-full rounded-lg border border-slate-200 object-cover"
               />
               <p className="reading-copy mt-4 text-slate-950">
                 Both totals are still RM24,000. The accounts are now corrected without changing the trial balance totals.

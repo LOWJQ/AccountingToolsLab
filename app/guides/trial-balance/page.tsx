@@ -95,12 +95,12 @@ function Table({ headers, rows, caption }: {
   );
 }
 
-function Diagram({ src, alt }: { src: string; alt: string }) {
+function Diagram({ src, alt, compact = false }: { src: string; alt: string; compact?: boolean }) {
   return (
     <a href={src} className="mt-5 block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus">
       <Image src={src} alt={alt} width={1536} height={1024}
         sizes="(min-width: 1024px) 65vw, 100vw"
-        className="h-auto w-full rounded-lg border border-slate-200"
+        className={`h-auto w-full rounded-lg border border-slate-200 ${compact ? "aspect-[16/5] object-cover" : ""}`}
       />
     </a>
   );
@@ -208,7 +208,7 @@ export default function TrialBalanceGuidePage() {
                 Cash balance = RM5,000 &minus; RM1,200 &minus; RM300 = <strong>RM3,500 debit</strong>.
                 Repeat this process for each account.
               </p>
-              <Diagram src={imagePath}
+              <Diagram src={imagePath} compact
                 alt="The journal and cash ledger show a RM5,000 debit and credits of RM1,200 and RM300. The trial balance lists the remaining RM3,500 as a debit."
               />
 
@@ -274,7 +274,7 @@ export default function TrialBalanceGuidePage() {
                 RM5,000 + RM400 = <strong>RM5,400</strong>. Only assets, liabilities and capital carry
                 forward. The post-closing trial balance totals RM5,800 on each side.
               </p>
-              <Diagram src="/guides/trial-balance-types.webp"
+              <Diagram src="/guides/trial-balance-types.webp" compact
                 alt="Supplies fall from RM400 to RM300 after recording RM100 of supplies expense. Closing resets revenue and expenses to zero and transfers RM400 profit to capital, bringing it to RM5,400."
               />
             </section>

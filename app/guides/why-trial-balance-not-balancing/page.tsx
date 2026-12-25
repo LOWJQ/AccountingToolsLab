@@ -279,7 +279,7 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
                 width={1536}
                 height={1024}
                 sizes="(min-width: 1024px) 65vw, 100vw"
-                className="mt-5 h-auto w-full rounded-lg border border-slate-200"
+                className="mt-5 aspect-[12/5] h-auto w-full rounded-lg border border-slate-200 object-cover"
               />
             </section>
 
