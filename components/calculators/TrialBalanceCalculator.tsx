@@ -25,14 +25,14 @@ const initialRows: EditableTrialBalanceRow[] = [
 ];
 
 const exampleRows: EditableTrialBalanceRow[] = [
-  { id: "cash", accountName: "Cash", debit: "8500", credit: "" },
-  { id: "receivables", accountName: "Accounts receivable", debit: "2400", credit: "" },
-  { id: "equipment", accountName: "Equipment", debit: "6000", credit: "" },
-  { id: "payables", accountName: "Accounts payable", debit: "", credit: "1800" },
-  { id: "capital", accountName: "Owner’s capital", debit: "", credit: "10000" },
-  { id: "revenue", accountName: "Service revenue", debit: "", credit: "7500" },
-  { id: "rent", accountName: "Rent expense", debit: "1200", credit: "" },
-  { id: "wages", accountName: "Wages expense", debit: "1200", credit: "" }
+  { id: "cash", accountName: "Cash", debit: "3500", credit: "" },
+  { id: "receivables", accountName: "Accounts Receivable", debit: "800", credit: "" },
+  { id: "supplies", accountName: "Supplies", debit: "400", credit: "" },
+  { id: "equipment", accountName: "Equipment", debit: "1200", credit: "" },
+  { id: "payables", accountName: "Accounts Payable", debit: "", credit: "400" },
+  { id: "capital", accountName: "Capital", debit: "", credit: "5000" },
+  { id: "revenue", accountName: "Service Revenue", debit: "", credit: "800" },
+  { id: "rent", accountName: "Rent Expense", debit: "300", credit: "" }
 ];
 
 const invalidAmountMessage = "Please enter valid numeric debit and credit amounts.";
