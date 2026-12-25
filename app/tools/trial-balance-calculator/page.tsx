@@ -140,7 +140,11 @@ export default function TrialBalanceCalculatorPage() {
         </p>
         <p className="mt-3 reading-copy text-black">
           Equal totals can still hide omitted transactions, reversed entries, or postings to the
-          wrong account. Review the underlying ledger before preparing financial statements.
+          wrong account. Review the underlying ledger before preparing financial statements. See{" "}
+          <Link className="underline underline-offset-4" href="/guides/trial-balance">
+            how to prepare a trial balance
+          </Link>{" "}
+          for a complete example.
         </p>
       </section>
 

@@ -156,7 +156,10 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
                 <Link className="font-semibold underline underline-offset-4" href="/tools/trial-balance-calculator">
                   Trial Balance Calculator
                 </Link>{" "}
-                to check both totals and calculate the difference automatically.
+                to check both totals and calculate the difference automatically. For a worked example, see{" "}
+                <Link className="font-semibold underline underline-offset-4" href="/guides/trial-balance">
+                  how to prepare a trial balance
+                </Link>.
               </p>
             </section>
 
@@ -166,10 +169,28 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
                 If the difference is RM500, check whether a balance of RM500 is missing from the smaller
                 column or duplicated in the larger column.
               </p>
-              <p className="reading-copy mt-4 text-slate-950">
-                <strong>Example:</strong> A loan balance of RM500 was left out of the credit column.
-                Adding the missing balance increases total credits by RM500.
-              </p>
+              <table className="mt-4 w-full max-w-md text-left text-sm leading-6 text-slate-950">
+                <caption className="mb-2 text-left font-semibold">Loan payable</caption>
+                <thead className="bg-slate-50">
+                  <tr>
+                    <th scope="col" className="px-2 py-2">Balance</th>
+                    <th scope="col" className="px-2 py-2 text-right">Debit</th>
+                    <th scope="col" className="px-2 py-2 text-right">Credit</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  <tr>
+                    <th scope="row" className="px-2 py-2 font-medium">Recorded</th>
+                    <td className="px-2 py-2 text-right">&mdash;</td>
+                    <td className="px-2 py-2 text-right font-semibold text-rose-800">Missing RM500</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" className="px-2 py-2 font-medium">Corrected</th>
+                    <td className="px-2 py-2 text-right">&mdash;</td>
+                    <td className="px-2 py-2 text-right font-semibold tabular-nums text-positive">RM500</td>
+                  </tr>
+                </tbody>
+              </table>
             </section>
 
             <section className="mt-12">
@@ -180,11 +201,13 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
               <p className="reading-copy mt-4 text-slate-950">
                 <strong>Example:</strong> Rent Expense of RM400 was entered as a credit instead of a debit.
               </p>
-              <ul className="reading-copy mt-2 list-disc pl-5 text-slate-950">
-                <li>Debit is RM400 too low.</li>
-                <li>Credit is RM400 too high.</li>
-                <li>The total difference is RM800.</li>
-              </ul>
+              <p className="mt-4 grid max-w-lg grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-1 rounded-lg bg-slate-50 px-2 py-4 text-center text-sm text-slate-700 sm:gap-3">
+                <span><strong className="block tabular-nums text-rose-800">RM400</strong> missing debit</span>
+                <span>+</span>
+                <span><strong className="block tabular-nums text-rose-800">RM400</strong> extra credit</span>
+                <span>=</span>
+                <span><strong className="block tabular-nums text-slate-950">RM800</strong> difference</span>
+              </p>
               <p className="reading-copy mt-4 text-slate-950">
                 If your difference is RM800, look for a balance of RM400 in the column with the higher total.
                 Compare it with the ledger to confirm whether it belongs on the other side.
@@ -197,15 +220,22 @@ export default function WhyTrialBalanceNotBalancingGuidePage() {
                 If the difference is divisible by 9, check for a transposition error (digits entered in the
                 wrong order) or a misplaced decimal point.
               </p>
-              <p className="reading-copy mt-4 text-slate-950"><strong>Example:</strong></p>
-              <ul className="reading-copy mt-2 list-disc pl-5 text-slate-950">
-                <li>Correct amount: <strong className="text-positive">RM540</strong></li>
-                <li>Incorrect amount: <strong className="text-rose-800">RM450</strong></li>
-                <li>Difference: RM90</li>
-              </ul>
-              <p className="reading-copy mt-4 text-slate-950">RM90 &divide; 9 = 10</p>
+              <dl className="mt-4 grid max-w-lg grid-cols-3 gap-2 rounded-lg bg-slate-50 px-2 py-4 text-center text-sm text-slate-700">
+                <div>
+                  <dt>Correct</dt>
+                  <dd className="mt-1 text-lg tabular-nums text-slate-950">RM<strong className="text-positive">54</strong>0</dd>
+                </div>
+                <div>
+                  <dt>Incorrect</dt>
+                  <dd className="mt-1 text-lg tabular-nums text-slate-950">RM<strong className="text-rose-800">45</strong>0</dd>
+                </div>
+                <div>
+                  <dt>Difference</dt>
+                  <dd className="mt-1 text-lg font-semibold tabular-nums text-slate-950">RM90</dd>
+                </div>
+              </dl>
               <p className="reading-copy mt-4 text-slate-950">
-                This is a useful clue, but it does not prove that a transposition error has occurred.
+                RM90 &divide; 9 = 10. This is a useful clue, but it does not prove that a transposition error has occurred.
               </p>
             </section>
 

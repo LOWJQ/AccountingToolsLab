@@ -67,6 +67,20 @@ export const guides: Guide[] = [
     readTime: 10
   },
   {
+    slug: "trial-balance",
+    title: "What Is a Trial Balance? Format, Purpose & Example",
+    description:
+      "Learn how to prepare a trial balance from journal entries, compare its three types and see how January's RM400 profit changes the balance sheet.",
+    menuTitle: "What Is a Trial Balance?",
+    menuDescription: "Follow a January example from journal entries to the balance sheet.",
+    category: "Bookkeeping Checks",
+    status: "available",
+    href: "/guides/trial-balance",
+    datePublished: "2026-12-25",
+    lastModified: "2026-12-25",
+    readTime: 5
+  },
+  {
     slug: "errors-not-revealed-by-a-trial-balance",
     title: "6 Errors Not Revealed by a Trial Balance",
     description:

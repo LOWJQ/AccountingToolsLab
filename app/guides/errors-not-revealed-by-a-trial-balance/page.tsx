@@ -214,6 +214,10 @@ export default function ErrorsNotRevealedByTrialBalanceGuidePage() {
               </p>
               <p className="reading-copy mt-4 text-slate-950">
                 Here are six common accounting errors that can go unnoticed even when your trial balance is balanced.
+                For the basics, see{" "}
+                <Link className="font-semibold underline underline-offset-4" href="/guides/trial-balance">
+                  What Is a Trial Balance?
+                </Link>
               </p>
               <GuideMeta slug={guide.slug} />
             </header>
